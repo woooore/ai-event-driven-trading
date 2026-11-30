@@ -2044,7 +2044,7 @@
       </div>
       <div class="header-badges">
         <div class="badge" style="background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.4); color: #a5b4fc; font-family: var(--font-mono);" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1114.5</span>
+          <span>🏷️ v1130.1</span>
         </div>
         <button class="btn-reset-portfolio" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 데이터 초기화</span>
@@ -2062,15 +2062,30 @@
     <!-- STRATEGY BANNER -->
     <div class="strategy-banner">
       <div>
-        <strong>⚡ 적용 퀀트 & AI 로보어드바이저 룰:</strong> RAG 실패 일지 피드백 | 기술적 과매수 필터(RSI 70 미만) | Redis 분산 락 | <strong>익절 상한 없음(상승 추세 무제한 보유)</strong> | <strong>트레일링 스탑(+8.0% 발동, 고점 대비 -5.0% 익절)</strong> | 안전 손절 <strong>-6.5%</strong> | <strong>CEO 스캔들·악재 감지 즉시 긴급 매도</strong>
+        <strong>⚡ 적용 퀀트 & AI 로보어드바이저 룰:</strong> <strong>거시 국면 자동제어(VIX·QQQ·US10Y)</strong> | <strong>기관수급(RVOL)·MA50·상대강도(RS)</strong> | <strong>본절 보호 방패(+4.5% 도달 시 +0.5% 무손실 잠금)</strong> | <strong>익절 상한 없음</strong> | 트레일링 스탑(+8%/-5%) | 안전 손절 <strong>-6.5%</strong> | CEO 스캔들 즉시 매도
       </div>
       <div class="strategy-tags">
-        <span class="strat-pill" style="color: #67e8f9;">🔒 REDIS DISTRIBUTED LOCK</span>
-        <span class="strat-pill" style="color: #a78bfa;">🧠 RAG TRADING JOURNAL</span>
-        <span class="strat-pill" style="color: #6ee7b7;">🎯 TRAILING STOP (-3.0%)</span>
-        <span class="strat-pill" style="color: #fde047;">⏱️ TIME-CUT (48H)</span>
-        <span class="strat-pill" style="color: #f59e0b;">🛡️ RSI FILTER</span>
+        <span class="strat-pill" style="color: #38bdf8;">🌐 MACRO REGIME (VIX·QQQ)</span>
+        <span class="strat-pill" style="color: #facc15;">📊 기관수급 RVOL · RS</span>
+        <span class="strat-pill" style="color: #34d399;">🛡️ 본절 방패 (+4.5%→+0.5%)</span>
+        <span class="strat-pill" style="color: #6ee7b7;">🎯 TRAILING (+8%/-5%)</span>
         <span class="strat-pill" style="color: #fca5a5;">손절: -6.5%</span>
+      </div>
+    </div>
+
+    <!-- 🌐 LIVE MACRO MARKET REGIME BAR -->
+    <div id="macro-regime-bar" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; margin-bottom: 18px; border-radius: 14px; background: linear-gradient(90deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95)); border: 1px solid rgba(99, 102, 241, 0.28); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="font-size: 13px; font-weight: 800; color: #e2e8f0;">🌐 실시간 미국 거시 국면</span>
+        <span id="macro-regime-badge" class="badge" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); font-weight: 800; font-size: 12px;">중립 · 주도주 선별 모드</span>
+        <span id="macro-regime-summary" style="font-size: 12px; color: #94a3b8;">거시경제 지표(VIX·QQQ·SPY·미10년물) 동기화 중...</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 12px;">
+        <span class="strat-pill" style="color: #f8fafc;">VIX <strong id="macro-vix-val" style="color: #fbbf24;">18.0</strong></span>
+        <span class="strat-pill" style="color: #f8fafc;">QQQ <strong id="macro-qqq-val" style="color: #34d399;">+0.00%</strong></span>
+        <span class="strat-pill" style="color: #f8fafc;">SPY <strong id="macro-spy-val" style="color: #34d399;">+0.00%</strong></span>
+        <span class="strat-pill" style="color: #f8fafc;">미10년물 <strong id="macro-us10y-val" style="color: #a5b4fc;">4.20%</strong></span>
+        <span class="strat-pill" style="color: #67e8f9;">AI 비중배수 <strong id="macro-size-val">90%</strong></span>
       </div>
     </div>
 
@@ -4279,11 +4294,72 @@
       if (e.key === 'Escape') closeEarningsModal();
     });
 
-    // 초기 로딩: 대시보드, AI 브리핑, 실시간 분석 로그, 실적 이벤트 즉시 로드
+    // 🌐 실시간 거시경제 시장 국면(VIX, QQQ, SPY, US10Y) 동기화
+    async function fetchMacroRegime() {
+      try {
+        const res = await fetch('/api/market-regime');
+        if (!res.ok) return;
+        const m = await res.json();
+        const badge = document.getElementById('macro-regime-badge');
+        const summary = document.getElementById('macro-regime-summary');
+        const vixEl = document.getElementById('macro-vix-val');
+        const qqqEl = document.getElementById('macro-qqq-val');
+        const spyEl = document.getElementById('macro-spy-val');
+        const us10yEl = document.getElementById('macro-us10y-val');
+        const sizeEl = document.getElementById('macro-size-val');
+
+        const code = m.regime || 'NEUTRAL';
+        if (badge) {
+          badge.textContent = m.label_ko || '중립 · 주도주 선별 모드';
+          if (code === 'BULL_RISK_ON') {
+            badge.style.background = 'rgba(16, 185, 129, 0.2)';
+            badge.style.color = '#34d399';
+            badge.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+          } else if (code === 'BEAR_CRASH_DEFENSE') {
+            badge.style.background = 'rgba(239, 68, 68, 0.22)';
+            badge.style.color = '#f87171';
+            badge.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+          } else if (code === 'CAUTION_HIGH_VIX') {
+            badge.style.background = 'rgba(245, 158, 11, 0.2)';
+            badge.style.color = '#fbbf24';
+            badge.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+          } else {
+            badge.style.background = 'rgba(56, 189, 248, 0.16)';
+            badge.style.color = '#38bdf8';
+            badge.style.borderColor = 'rgba(56, 189, 248, 0.35)';
+          }
+        }
+        if (summary) summary.textContent = m.summary || '';
+        const vix = Number(m.vix || 18.0);
+        if (vixEl) {
+          vixEl.textContent = vix.toFixed(2);
+          vixEl.style.color = vix >= 25 ? '#f87171' : (vix >= 20 ? '#fbbf24' : '#34d399');
+        }
+        const qqq = Number(m.qqq_pct || 0);
+        if (qqqEl) {
+          qqqEl.textContent = `${qqq >= 0 ? '+' : ''}${qqq.toFixed(2)}%`;
+          qqqEl.style.color = qqq >= 0 ? '#34d399' : '#f87171';
+        }
+        const spy = Number(m.spy_pct || 0);
+        if (spyEl) {
+          spyEl.textContent = `${spy >= 0 ? '+' : ''}${spy.toFixed(2)}%`;
+          spyEl.style.color = spy >= 0 ? '#34d399' : '#f87171';
+        }
+        if (us10yEl) us10yEl.textContent = `${Number(m.us10y || 4.2).toFixed(2)}%`;
+        if (sizeEl) sizeEl.textContent = `${Math.round(Number(m.size_multiplier || 0.9) * 100)}%`;
+      } catch (e) {
+        // ignore transient errors
+      }
+    }
+
+    // 초기 로딩: 대시보드, 거시 국면, AI 브리핑, 실시간 분석 로그, 실적 이벤트 즉시 로드
     fetchDashboard();
+    fetchMacroRegime();
     fetchBriefings();
     loadAnalysisLogs();
     fetchEarnings('ALL');
+
+    setInterval(fetchMacroRegime, 30000);
 
     // 3초마다 실시간 대시보드 및 현재 활성 탭 자동 동기화
     setInterval(() => {

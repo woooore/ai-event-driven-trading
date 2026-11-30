@@ -95,8 +95,16 @@ public class PositionMonitorScheduler {
                 pos.setHighestPrice(livePrice);
             }
 
-            // 0. [익절 상한선 해제] 계속 오르는 강세 주도주는 +3% 도달로 강제 매도하지 않고 추세를 끝까지 보유!
-            // (단, +8.0% 이상 수익 시 고점 대비 -5.0% 되돌림 트레일링 스탑과 -6.5% 안전 손절선으로만 방어)
+            // 0. [익절 상한선 해제 + 본절 보호 방패(Breakeven Shield)]
+            // 계속 오르는 강세 주도주는 +3% 도달로 강제 매도하지 않고 추세를 끝까지 보유하되,
+            // 수익률이 +4.5% 이상 도달하면 손절선을 매수가 +0.5%(본절+수수료 보호선)로 자동 상향하여 수익 종목의 손실 전환을 원천 차단!
+            double breakevenFloor = pos.getBuyPrice() * 1.005;
+            if ((profitRate >= 4.5 || pos.getHighestPrice() >= pos.getBuyPrice() * 1.045) && pos.getStopLossPrice() < breakevenFloor) {
+                pos.setStopLossPrice(breakevenFloor);
+                anyPriceUpdated = true;
+                log.info(">> 🛡️ [본절 보호 방패 가동] {} 수익률 +{}% 돌파! 손절선을 본절+0.5%(${})로 자동 상향 (무손실 추세 보유 모드)",
+                        ticker, String.format(Locale.US, "%.2f", profitRate), String.format(Locale.US, "%.2f", breakevenFloor));
+            }
 
             // 1. 트레일링 스탑 활성화 검사 (+8.0% 이상 충분한 추세 수익 시 가동 시작)
             if (!pos.isTrailingStopActive() && livePrice >= pos.getBuyPrice() * (1.0 + trailingActivationRatio)) {
@@ -141,14 +149,24 @@ public class PositionMonitorScheduler {
                 }
             }
 
-            // 4. 안전 손절(Hard Stop-Loss) 조건 검사 (-6.5% 하락 시 즉각 자본 보호 매도)
+            // 4. 안전 손절(Hard Stop-Loss) 및 본절 보호선(Breakeven Shield) 조건 검사
             if (livePrice <= pos.getStopLossPrice() || profitRate <= -6.5) {
-                log.warn(">> ⚠️ [손절 기준선 터치] {} 현재가 ${} <= 손절가 ${} (손실률: {}%)",
-                        ticker, String.format(Locale.US, "%.2f", livePrice),
-                        String.format(Locale.US, "%.2f", pos.getStopLossPrice()),
-                        String.format(Locale.US, "%.2f", profitRate));
-                portfolioManager.sellPosition(ticker, livePrice,
-                        String.format(Locale.US, "손절선 이탈 방어 매도 (손실률: %.2f%%)", profitRate));
+                boolean isBreakevenExit = pos.getStopLossPrice() >= pos.getBuyPrice();
+                if (isBreakevenExit) {
+                    log.info(">> 🛡️ [본절 보호선 확정 청산] {} 현재가 ${} <= 본절보호선 ${} (최종 수익률: +{}%)",
+                            ticker, String.format(Locale.US, "%.2f", livePrice),
+                            String.format(Locale.US, "%.2f", pos.getStopLossPrice()),
+                            String.format(Locale.US, "%.2f", profitRate));
+                    portfolioManager.sellPosition(ticker, livePrice,
+                            String.format(Locale.US, "본절 보호 방패 청산 (원금 무손실 방어, 최종 수익률: %+.2f%%)", profitRate));
+                } else {
+                    log.warn(">> ⚠️ [손절 기준선 터치] {} 현재가 ${} <= 손절가 ${} (손실률: {}%)",
+                            ticker, String.format(Locale.US, "%.2f", livePrice),
+                            String.format(Locale.US, "%.2f", pos.getStopLossPrice()),
+                            String.format(Locale.US, "%.2f", profitRate));
+                    portfolioManager.sellPosition(ticker, livePrice,
+                            String.format(Locale.US, "손절선 이탈 방어 매도 (손실률: %.2f%%)", profitRate));
+                }
             }
         }
 

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @RestController
@@ -21,6 +22,20 @@ public class BriefingRestController {
 
     private final MarketBriefingService marketBriefingService;
     private final AnalysisLogService analysisLogService;
+
+    // 거시경제 시장 국면(VIX, QQQ, SPY, US10Y) 실시간 스냅샷 저장소
+    private final Map<String, Object> latestMacroRegime = new ConcurrentHashMap<>(Map.of(
+            "regime", "NEUTRAL",
+            "label_ko", "중립 · 주도주 선별 모드",
+            "vix", 18.0,
+            "qqq_pct", 0.0,
+            "qqq_above_ma20", true,
+            "spy_pct", 0.0,
+            "us10y", 4.20,
+            "size_multiplier", 0.9,
+            "summary", "AI 워커에서 거시경제 지표(VIX·QQQ·SPY·미10년물)를 10분 주기로 동기화합니다.",
+            "updated_kst", "동기화 대기중"
+    ));
 
     /**
      * 1시간 단위 AI 브리핑 조회 (날짜별)
@@ -72,6 +87,27 @@ public class BriefingRestController {
     @PostMapping("/analysis-logs")
     public ResponseEntity<Map<String, Object>> addAnalysisLog(@RequestBody AnalysisLogDto dto) {
         analysisLogService.addLog(dto);
+        return ResponseEntity.ok(Map.of("status", "SUCCESS"));
+    }
+
+    /**
+     * 거시경제 시장 국면(VIX, QQQ, SPY, US10Y) 실시간 조회
+     */
+    @GetMapping("/market-regime")
+    public ResponseEntity<Map<String, Object>> getMarketRegime() {
+        return ResponseEntity.ok(latestMacroRegime);
+    }
+
+    /**
+     * 거시경제 시장 국면(VIX, QQQ, SPY, US10Y) 워커 동기화 등록
+     */
+    @PostMapping("/market-regime")
+    public ResponseEntity<Map<String, Object>> updateMarketRegime(@RequestBody Map<String, Object> payload) {
+        if (payload != null && !payload.isEmpty()) {
+            latestMacroRegime.putAll(payload);
+            log.info(">> 🌐 [거시 시장 국면 동기화] {} | VIX={} | QQQ={}% | US10Y={}%",
+                    payload.get("label_ko"), payload.get("vix"), payload.get("qqq_pct"), payload.get("us10y"));
+        }
         return ResponseEntity.ok(Map.of("status", "SUCCESS"));
     }
 }
