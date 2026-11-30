@@ -514,6 +514,137 @@ EQUITY_MOAT_MASTER: Dict[str, dict] = {
 # 기업별 최신 재무제표 실시간 캐시 (24시간 보관 후 최신 분기 공시 데이터로 재동기화)
 DYNAMIC_EQUITY_CACHE: Dict[str, dict] = {}
 
+# 거시경제·시장 국면(Macro Regime) 실시간 캐시 (10분 주기 갱신)
+MACRO_REGIME_CACHE: dict = {"updated_at": 0.0, "data": None}
+
+def get_market_regime(force_refresh: bool = False) -> dict:
+    """
+    월스트리트 기관급 거시경제 시장 국면(Macro Regime) 실시간 판정 엔진 (비용 $0)
+    - ^VIX (공포지수), QQQ (나스닥100 및 20일선 추세), SPY (S&P500), ^TNX (미 10년물 국채금리)
+    - 시장 국면에 따라 매수 포지션 비중 배수(size_multiplier)와 진입 허들을 동적으로 제어
+    """
+    now_ts = time.time()
+    if not force_refresh and MACRO_REGIME_CACHE["data"] and (now_ts - MACRO_REGIME_CACHE["updated_at"] < 600):
+        return MACRO_REGIME_CACHE["data"]
+
+    default_regime = {
+        "regime": "NEUTRAL",
+        "label_ko": "중립 · 선별 매수 모드",
+        "vix": 18.0,
+        "qqq_pct": 0.0,
+        "qqq_5d_pct": 0.0,
+        "qqq_above_ma20": True,
+        "spy_pct": 0.0,
+        "us10y": 4.20,
+        "size_multiplier": 0.9,
+        "block_normal_buy": False,
+        "summary": "거시 지표 동기화 대기 중 (기본 중립 선별 모드)",
+        "updated_kst": get_now_kst().strftime("%Y-%m-%d %H:%M:%S")
+    }
+
+    try:
+        vix_val = 18.0
+        qqq_pct = 0.0
+        qqq_5d_pct = 0.0
+        qqq_above_ma20 = True
+        spy_pct = 0.0
+        us10y_val = 4.20
+
+        # 1. VIX 공포지수
+        try:
+            vix_hist = yf.Ticker("^VIX").history(period="5d")
+            if not vix_hist.empty:
+                vix_val = round(float(vix_hist['Close'].dropna().iloc[-1]), 2)
+        except Exception:
+            pass
+
+        # 2. 나스닥 100 (QQQ) 추세 & 20일선 & 5일 수익률
+        try:
+            qqq_hist = yf.Ticker("QQQ").history(period="2mo")
+            if not qqq_hist.empty and len(qqq_hist) >= 2:
+                q_closes = [float(x) for x in qqq_hist['Close'].dropna().tolist()]
+                if len(q_closes) >= 2:
+                    qqq_pct = round(((q_closes[-1] - q_closes[-2]) / q_closes[-2]) * 100.0, 2)
+                if len(q_closes) >= 6:
+                    qqq_5d_pct = round(((q_closes[-1] - q_closes[-6]) / q_closes[-6]) * 100.0, 2)
+                ma20_len = min(20, len(q_closes))
+                q_ma20 = sum(q_closes[-ma20_len:]) / ma20_len
+                qqq_above_ma20 = q_closes[-1] >= (q_ma20 * 0.992)
+        except Exception:
+            pass
+
+        # 3. S&P 500 (SPY)
+        try:
+            spy_hist = yf.Ticker("SPY").history(period="5d")
+            if not spy_hist.empty and len(spy_hist) >= 2:
+                s_closes = [float(x) for x in spy_hist['Close'].dropna().tolist()]
+                if len(s_closes) >= 2:
+                    spy_pct = round(((s_closes[-1] - s_closes[-2]) / s_closes[-2]) * 100.0, 2)
+        except Exception:
+            pass
+
+        # 4. 미국 10년물 국채금리 (^TNX)
+        try:
+            tnx_hist = yf.Ticker("^TNX").history(period="5d")
+            if not tnx_hist.empty:
+                us10y_val = round(float(tnx_hist['Close'].dropna().iloc[-1]), 2)
+        except Exception:
+            pass
+
+        # 5. 시장 국면 판정
+        if vix_val >= 28.0 or qqq_pct <= -2.3:
+            regime = "BEAR_CRASH_DEFENSE"
+            label_ko = "폭락 경보 · 현금 방어 모드"
+            size_mult = 0.5
+            block_normal = True
+            summary = f"VIX {vix_val} 급등 / QQQ {qqq_pct:+.2f}% 급락으로 일반 매수 차단 (S-Tier 초특급 호재만 50% 축소 진입)"
+        elif vix_val >= 22.0 or (not qqq_above_ma20 and qqq_pct < -0.5) or us10y_val >= 4.75:
+            regime = "CAUTION_HIGH_VIX"
+            label_ko = "변동성 경계 · 보수적 방어 모드"
+            size_mult = 0.7
+            block_normal = False
+            summary = f"VIX {vix_val} / QQQ 20일선 이탈·금리({us10y_val}%) 부담으로 포지션 비중 70% 축소 및 선별 진입"
+        elif vix_val < 19.0 and qqq_above_ma20 and qqq_pct >= -0.5:
+            regime = "BULL_RISK_ON"
+            label_ko = "강세장 · 주도주 공격 모드"
+            size_mult = 1.0
+            block_normal = False
+            summary = f"VIX {vix_val} 안정권 및 QQQ 20일선 상회({qqq_pct:+.2f}%)로 주도주 100% 풀비중 추세 추종"
+        else:
+            regime = "NEUTRAL"
+            label_ko = "중립 · 주도주 선별 모드"
+            size_mult = 0.9
+            block_normal = False
+            summary = f"VIX {vix_val} / QQQ {qqq_pct:+.2f}% 혼조 장세 — 기관 수급(RVOL)·자본해자 우량주 중심 90% 선별 대응"
+
+        result = {
+            "regime": regime,
+            "label_ko": label_ko,
+            "vix": vix_val,
+            "qqq_pct": qqq_pct,
+            "qqq_5d_pct": qqq_5d_pct,
+            "qqq_above_ma20": qqq_above_ma20,
+            "spy_pct": spy_pct,
+            "us10y": us10y_val,
+            "size_multiplier": size_mult,
+            "block_normal_buy": block_normal,
+            "summary": summary,
+            "updated_kst": get_now_kst().strftime("%Y-%m-%d %H:%M:%S")
+        }
+        MACRO_REGIME_CACHE["data"] = result
+        MACRO_REGIME_CACHE["updated_at"] = now_ts
+        log_ts(f"🌐 [거시 시장 국면 갱신] {label_ko} | VIX {vix_val} | QQQ {qqq_pct:+.2f}% | SPY {spy_pct:+.2f}% | US10Y {us10y_val}%")
+
+        # 코어 트레이딩 엔진(웹 대시보드)으로 실시간 시장 국면 동기화
+        try:
+            send_http_post("/api/market-regime", result)
+        except Exception:
+            pass
+        return result
+    except Exception as e:
+        log_ts(f"[거시 시장 국면 조회 오류]: {e}")
+        return MACRO_REGIME_CACHE["data"] or default_regime
+
 def get_equity_strength_profile(ticker: Optional[str] = None) -> dict:
     """
     기업의 실제 분기 실적 발표 및 공시 재무제표(yfinance)를 실시간 조회하여
@@ -629,6 +760,9 @@ def calculate_quant_indicators(hist, ticker: Optional[str] = None) -> dict:
         'atr_pct': 2.0,
         'consecutive_down_days': 0,
         'pullback_pct': 0.0,
+        'rvol': 1.0,
+        'above_ma50': True,
+        'rs_vs_qqq': 0.0,
         'quant_score': 55,
         'dynamic_take_profit': 0.0,
         'dynamic_stop_loss': 0.0
@@ -753,6 +887,52 @@ def calculate_quant_indicators(hist, ticker: Optional[str] = None) -> dict:
         eq_prof = get_equity_strength_profile(ticker)
         score += eq_prof.get("bonus", 3)
 
+        # 7. 기관 수급 거래량 폭발 배수 (RVOL = 당일 거래량 / 20일 평균 거래량)
+        rvol = 1.0
+        try:
+            if 'Volume' in hist:
+                vols = [float(v) for v in hist['Volume'].dropna().tolist() if float(v) > 0]
+                if len(vols) >= 6:
+                    avg_vol_window = vols[-min(21, len(vols)):-1]
+                    avg_vol = sum(avg_vol_window) / len(avg_vol_window) if avg_vol_window else 1.0
+                    if avg_vol > 0:
+                        rvol = round(vols[-1] / avg_vol, 2)
+        except Exception:
+            rvol = 1.0
+
+        day_ret = ((closes[-1] - closes[-2]) / closes[-2] * 100.0) if len(closes) >= 2 and closes[-2] > 0 else 0.0
+        if rvol >= 1.8 and day_ret >= 0.0:
+            score += 10  # 기관 대량 매수 수급 폭발
+        elif rvol >= 1.8 and day_ret <= -2.0:
+            score -= 10  # 기관 대량 투매 경계
+        elif rvol >= 1.3 and day_ret >= 0.0:
+            score += 5
+        elif rvol < 0.65:
+            score -= 5   # 거래량 실종 가짜 반등 경계
+
+        # 8. 50일 중기 이동평균선(MA50) 정배열 추세 필터
+        ma50_len = min(50, n)
+        ma50 = sum(closes[-ma50_len:]) / ma50_len if ma50_len > 0 else current_price
+        above_ma50 = current_price >= ma50
+        if above_ma50:
+            score += 6
+        elif current_price < ma50 * 0.95:
+            score -= 8
+
+        # 9. 나스닥 100(QQQ) 대비 5일 상대강도 알파 (Relative Strength)
+        rs_vs_qqq = 0.0
+        try:
+            if n >= 6 and closes[-6] > 0:
+                stock_5d_pct = ((closes[-1] - closes[-6]) / closes[-6]) * 100.0
+                qqq_5d_pct = get_market_regime().get("qqq_5d_pct", 0.0)
+                rs_vs_qqq = round(stock_5d_pct - qqq_5d_pct, 2)
+                if rs_vs_qqq >= 2.0:
+                    score += 8  # 시장 대비 초과강세 주도주
+                elif rs_vs_qqq <= -4.0:
+                    score -= 6  # 시장 대비 소외 약세주
+        except Exception:
+            rs_vs_qqq = 0.0
+
         final_quant_score = max(0, min(100, score))
 
         return {
@@ -766,6 +946,9 @@ def calculate_quant_indicators(hist, ticker: Optional[str] = None) -> dict:
             'atr_pct': atr_pct,
             'consecutive_down_days': down_days,
             'pullback_pct': pullback_pct,
+            'rvol': rvol,
+            'above_ma50': above_ma50,
+            'rs_vs_qqq': rs_vs_qqq,
             'quant_score': final_quant_score,
             'equity_tier': eq_prof.get("tier", "B-Tier"),
             'roe': eq_prof.get("roe", 15.0),
@@ -1107,7 +1290,7 @@ def maybe_process_earnings_event(ticker: str, stock_name: str, headline: str, ne
 def get_market_and_news(ticker: str, custom_news_list: Optional[List[dict]] = None):
     try:
         t = yf.Ticker(ticker)
-        hist = t.history(period="1mo")
+        hist = t.history(period="3mo")
 
         current_price = None
         prev_close = None
@@ -1337,8 +1520,16 @@ def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
         reason_ko = f"[퀀트·뉴스 실시간 분석] {cat_desc} 소식이 포착되었으나 현재 주가({pct_change:+}%, RSI {rsi:.1f}, 퀀트 {quant_score}점) 기준 초엄선 A급 진입 조건 도달 전이므로 눌림목 지지를 확인하며 신중 관망(HOLD)합니다."
 
     eq_prof = get_equity_strength_profile(ticker)
+    rvol = quant.get('rvol', 1.0)
+    above_ma50 = quant.get('above_ma50', True)
+    rs_vs_qqq = quant.get('rs_vs_qqq', 0.0)
+    rvol_tag = f"거래량 {rvol:.1f}배(기관수급)" if rvol >= 1.5 else f"거래량 {rvol:.1f}배"
+    rs_tag = f"QQQ대비 {rs_vs_qqq:+.1f}%"
+    trend_tag = "MA50 정배열" if above_ma50 else "MA50 하회"
     if action == "BUY":
-        reason_ko = f"[{eq_prof['tier']} 자본해자: {eq_prof['cash_status']}] {reason_ko}"
+        reason_ko = f"[{eq_prof['tier']} 자본해자 | {rvol_tag} · {rs_tag} · {trend_tag}] {reason_ko}"
+    else:
+        reason_ko = f"[{rvol_tag} · {rs_tag} · {trend_tag}] {reason_ko}"
 
     return StockSignal(
         ticker=ticker,
@@ -1517,7 +1708,24 @@ def run_trading_agents_committee(signal: StockSignal, market_data: dict) -> Stoc
     eq_tier = signal.equity_tier or "B-Tier"
     news_score = signal.news_impact_score or 50
     quant_score = signal.quant_score or 55
+    rvol = quant.get('rvol', 1.0)
+    above_ma50 = quant.get('above_ma50', True)
+    rs_vs_qqq = quant.get('rs_vs_qqq', 0.0)
+    regime_info = get_market_regime()
+    regime_code = regime_info.get("regime", "NEUTRAL")
+    regime_label = regime_info.get("label_ko", "중립")
+    vix_val = regime_info.get("vix", 18.0)
+    size_mult = regime_info.get("size_multiplier", 1.0)
     headline = market_data['news'][0]['title'] if market_data.get('news') else ""
+
+    # [거시경제 폭락장 방어 게이트] VIX >= 28 또는 QQQ 급락 시 S-Tier 초특급 호재(88+) 외 일반 매수 원천 차단
+    if regime_info.get("block_normal_buy") and not (eq_tier == "S-Tier" and news_score >= 88):
+        signal.action = "HOLD"
+        signal.confidence = min(signal.confidence, 0.50)
+        signal.position_size_pct = 0.0
+        signal.reason = f"[거시 방어선 발동: {regime_label} (VIX {vix_val})] 폭락장 리스크 보호를 위해 일반 매수 보류(HOLD) 전환 || {signal.reason}"
+        log_ts(f"   🛡️ [거시 방어 게이트] {ticker} -> {regime_label}(VIX {vix_val}) 발동으로 매수 차단")
+        return signal
 
     report: Optional[TradingAgentsCommitteeReport] = None
 
@@ -1553,7 +1761,7 @@ def run_trading_agents_committee(signal: StockSignal, market_data: dict) -> Stoc
 
     # 2) OpenAI 미사용/소진 시: 무중단 로컬 5팀 룰베이스 위원회 작동 (비용 $0)
     if report is None:
-        bull = f"자기자본 {eq_tier} 펀더멘털과 퀀트 {quant_score}점·뉴스 {news_score}점의 이중 모멘텀 확보"
+        bull = f"자기자본 {eq_tier} 펀더멘털 + 퀀트 {quant_score}점·뉴스 {news_score}점 + 거래량 {rvol:.1f}배·QQQ대비 {rs_vs_qqq:+.1f}%"
         bears = []
         if pct_change >= 5.5:
             bears.append(f"당일 이미 {pct_change:+.1f}% 급등하여 단기 선반영·차익매물 출회 위험")
@@ -1561,11 +1769,22 @@ def run_trading_agents_committee(signal: StockSignal, market_data: dict) -> Stoc
             bears.append(f"볼린저밴드 상단(%B={bb:.2f}) 근접으로 단기 과열 부담")
         if atr_pct >= 4.5 and eq_tier == "B-Tier":
             bears.append(f"일일 변동성(ATR {atr_pct:.1f}%) 과다 및 자본해자 등급 열위")
+        if not above_ma50 and rs_vs_qqq < -2.0:
+            bears.append(f"50일선 하회 및 나스닥 대비 약세(RS {rs_vs_qqq:+.1f}%)로 추세 이탈 우려")
+        if rvol < 0.65 and news_score < 85:
+            bears.append(f"거래량 부족(RVOL {rvol:.1f}배)으로 기관 수급 확인 미흡")
+        if regime_code == "CAUTION_HIGH_VIX":
+            bears.append(f"거시 시장 경계국면(VIX {vix_val})으로 보수적 비중({int(size_mult*100)}%) 적용 필요")
         if not bears:
-            bears.append(f"단기 시장 변동성 외 치명적 악재 미발견 (RSI {rsi:.1f} 안정권)")
+            bears.append(f"단기 시장 변동성 외 치명적 악재 미발견 (RSI {rsi:.1f} 안정권, {regime_label})")
 
         bear_text = ", ".join(bears)
-        is_rejected = (pct_change >= 6.0 and news_score < 85) or (bb >= 0.92 and rsi >= 65.0) or (atr_pct >= 5.0 and eq_tier == "B-Tier")
+        is_rejected = (
+            (pct_change >= 6.0 and news_score < 85)
+            or (bb >= 0.92 and rsi >= 65.0)
+            or (atr_pct >= 5.0 and eq_tier == "B-Tier")
+            or (not above_ma50 and rs_vs_qqq <= -3.5 and news_score < 85)
+        )
         decision = "REJECT" if is_rejected else "APPROVE"
         risk_text = f"ATR 변동폭 {atr_pct:.1f}% 기준 손절 ${signal.stop_loss:.2f}/익절 ${signal.take_profit:.2f} 손익비 감사 완료"
         pm_text = (
@@ -1595,7 +1814,10 @@ def run_trading_agents_committee(signal: StockSignal, market_data: dict) -> Stoc
         signal.position_size_pct = 0.0
         signal.reason = f"{committee_note} (원안: {signal.reason})"
     else:
-        signal.reason = f"{committee_note} || {signal.reason}"
+        # 거시 시장 국면에 따른 동적 포지션 사이징 반영 (강세 100%, 중립 90%, 경계 70%, 폭락방어 50%)
+        if signal.position_size_pct and signal.position_size_pct > 0:
+            signal.position_size_pct = round(max(10.0, signal.position_size_pct * size_mult), 1)
+        signal.reason = f"{committee_note} [거시:{regime_label} 비중{int(size_mult*100)}%] || {signal.reason}"
 
     return signal
 
@@ -1929,9 +2151,11 @@ def main():
     log_ts(" 무중단 보장: OpenAI 요금 소진 시에도 로컬 퀀트·뉴스·실적 엔진으로 실시간 100% 작동")
     log_ts("==================================================")
 
+    get_market_regime(force_refresh=True)
     maybe_generate_hourly_briefing(force=True)
 
     while True:
+        get_market_regime()
         if args.scan_all_universe:
             for ticker in list(WATCHLIST_UNIVERSE.keys())[:20]:
                 process_single_ticker(ticker)
