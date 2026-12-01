@@ -98,24 +98,19 @@ public class EarningsService {
         ensureStorageDir();
         loadFromStorage();
 
-        // 최신 발표된 핵심 시드 데이터(알파벳, 아마존, 마이크로소프트, 메타, 애플, AMD, 일라이릴리 등 100% 한글 분기 실적 리포트) 우선 병합
-        Map<String, EarningsEventDto> seedMap = new LinkedHashMap<>();
-        for (EarningsEventDto seed : buildSeedEarnings()) {
-            seedMap.put(seed.getTicker().toUpperCase(), seed);
-        }
-
+        // 과거 2024년 하드코딩 시드(오징어게임 시즌2 등) 및 잘못된 오늘 날짜 덧씌우기 데이터 완전 제거
         List<EarningsEventDto> cleaned = new ArrayList<>();
         Set<String> seenTickers = new HashSet<>();
 
-        // 1. 시드에 있는 최신 검증된 실적 리포트들을 최우선 등록
-        for (Map.Entry<String, EarningsEventDto> entry : seedMap.entrySet()) {
-            cleaned.add(entry.getValue());
-            seenTickers.add(entry.getKey());
-        }
-
-        // 2. 기존 스토리지에 저장되어 있던 추가 실시간 감지 종목들 병합
         for (EarningsEventDto e : earningsEvents) {
             if (e == null || e.getTicker() == null) continue;
+            String id = e.getId() != null ? e.getId() : "";
+            String summary = e.getAiSummary() != null ? e.getAiSummary() : "";
+            // 과거 하드코딩된 가짜 시드 ID/내용은 모두 폐기 (실제 Yahoo Finance 공시 데이터만 유지)
+            boolean isLegacyFakeSeed = id.matches("^earn-[a-z]+-(1|q[1-4])$") || summary.contains("오징어게임 시즌2");
+            if (isLegacyFakeSeed) {
+                continue;
+            }
             String tk = e.getTicker().toUpperCase();
             if (seenTickers.contains(tk)) {
                 continue;
@@ -125,14 +120,22 @@ public class EarningsService {
             seenTickers.add(tk);
         }
 
-        cleaned.sort((a, b) -> Long.compare(
-                b.getTimestamp() != null ? b.getTimestamp() : 0L,
-                a.getTimestamp() != null ? a.getTimestamp() : 0L
-        ));
+        // 실제 실적 발표일(date) 최신순 정렬
+        cleaned.sort((a, b) -> {
+            String da = a.getDate() != null ? a.getDate() : "";
+            String db = b.getDate() != null ? b.getDate() : "";
+            int cmp = db.compareTo(da);
+            if (cmp != 0) return cmp;
+            return Long.compare(
+                    b.getTimestamp() != null ? b.getTimestamp() : 0L,
+                    a.getTimestamp() != null ? a.getTimestamp() : 0L
+            );
+        });
 
         earningsEvents.clear();
         earningsEvents.addAll(cleaned);
         saveToFile();
+        log.info(">> 📊 [실적 발표 트래커 초기화] 실제 공시 실적 {}건 로드 완료 (구버전 2024 시드 완전 제거)", earningsEvents.size());
     }
 
     private boolean hasKorean(String text) {
@@ -482,15 +485,11 @@ public class EarningsService {
         // 들어오는 이벤트를 100% 한글 포맷으로 정제
         sanitizeAndLocalize(dto);
 
-        // 동일 티커가 이미 존재할 경우: 기존 시드 데이터가 더 상세하면 기존 상세 필드를 보존하면서 최신화
+        // 동일 티커가 이미 존재할 경우 최신 공시 데이터로 갱신
         boolean updated = false;
         for (int i = 0; i < earningsEvents.size(); i++) {
             EarningsEventDto exist = earningsEvents.get(i);
             if (exist.getTicker().equalsIgnoreCase(dto.getTicker())) {
-                if (exist.getDetailKeyDrivers() != null && exist.getDetailKeyDrivers().contains("•")
-                        && (dto.getDetailKeyDrivers() == null || !dto.getDetailKeyDrivers().contains("$"))) {
-                    return;
-                }
                 earningsEvents.set(i, dto);
                 updated = true;
                 break;
@@ -500,8 +499,21 @@ public class EarningsService {
             earningsEvents.add(0, dto);
         }
 
+        // 실제 실적 발표일(date) 최신순으로 정렬 유지
+        earningsEvents.sort((a, b) -> {
+            String da = a.getDate() != null ? a.getDate() : "";
+            String db = b.getDate() != null ? b.getDate() : "";
+            int cmp = db.compareTo(da);
+            if (cmp != 0) return cmp;
+            return Long.compare(
+                    b.getTimestamp() != null ? b.getTimestamp() : 0L,
+                    a.getTimestamp() != null ? a.getTimestamp() : 0L
+            );
+        });
+
         saveToFile();
-        log.info(">> 📊 [미국 시총 Top 100 실적 이벤트 등록] {} ({}) - {} | {}", dto.getTicker(), dto.getStockName(), dto.getEventType(), dto.getHeadline());
+        log.info(">> 📊 [미국 시총 Top 100 실제 실적 등록] {} ({}) [발표일: {}] - {} | {}",
+                dto.getTicker(), dto.getStockName(), dto.getDate(), dto.getEventType(), dto.getHeadline());
     }
 
     private String normalizeDate(String d) {
