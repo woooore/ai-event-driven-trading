@@ -56,6 +56,9 @@ public class PortfolioManager {
     @Getter
     private final List<TradeLog> tradeLogs = new CopyOnWriteArrayList<>();
 
+    // 일별 총 평가자산 및 누적 실현·평가 손익 장부 (YYYY-MM-DD -> 스냅샷)
+    private final Map<String, Map<String, Object>> dailySnapshots = new ConcurrentHashMap<>();
+
     private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
 
     @Autowired(required = false)
@@ -456,13 +459,54 @@ public class PortfolioManager {
         }
     }
 
+    /**
+     * 오늘(KST) 기준 총 평가자산 및 누적 실현·평가 손익 일별 스냅샷 자동 기록
+     */
+    public synchronized void recordDailySnapshot() {
+        double stockValUsd = 0.0;
+        double unrealizedUsd = 0.0;
+        for (Position p : positions.values()) {
+            stockValUsd += p.getCurrentPrice() * p.getQuantity();
+            unrealizedUsd += p.getUnrealizedPnl();
+        }
+        double totalAssetUsd = currentCashUsd + stockValUsd;
+        double totalAssetKrw = totalAssetUsd * usdKrwRate;
+        double totalPnlUsd = totalAssetUsd - initialCashUsd;
+        double totalReturnRate = initialCashUsd > 0 ? (totalPnlUsd / initialCashUsd) * 100.0 : 0.0;
+
+        LocalDateTime nowKst = LocalDateTime.now(KST_ZONE);
+        String todayStr = nowKst.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        String timeStr = nowKst.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+
+        Map<String, Object> snap = new LinkedHashMap<>();
+        snap.put("date", todayStr);
+        snap.put("totalAssetUsd", Math.round(totalAssetUsd * 100.0) / 100.0);
+        snap.put("totalAssetKrw", Math.round(totalAssetKrw));
+        snap.put("cashUsd", Math.round(currentCashUsd * 100.0) / 100.0);
+        snap.put("stockValuationUsd", Math.round(stockValUsd * 100.0) / 100.0);
+        snap.put("cumulativeRealizedPnlUsd", Math.round(cumulativeRealizedPnlUsd * 100.0) / 100.0);
+        snap.put("cumulativeRealizedPnlKrw", Math.round(cumulativeRealizedPnlUsd * usdKrwRate));
+        snap.put("unrealizedPnlUsd", Math.round(unrealizedUsd * 100.0) / 100.0);
+        snap.put("unrealizedPnlKrw", Math.round(unrealizedUsd * usdKrwRate));
+        snap.put("totalPnlUsd", Math.round(totalPnlUsd * 100.0) / 100.0);
+        snap.put("totalPnlKrw", Math.round(totalPnlUsd * usdKrwRate));
+        snap.put("totalReturnRate", Math.round(totalReturnRate * 100.0) / 100.0);
+        snap.put("positionCount", positions.size());
+        snap.put("updatedAt", timeStr);
+
+        dailySnapshots.put(todayStr, snap);
+    }
+
     public synchronized void persistState() {
         try {
+            recordDailySnapshot();
+
             Map<String, Object> state = new HashMap<>();
             state.put("currentCashUsd", currentCashUsd);
             state.put("cumulativeRealizedPnlUsd", cumulativeRealizedPnlUsd);
             state.put("positions", new ArrayList<>(positions.values()));
             state.put("tradeLogs", new ArrayList<>(tradeLogs));
+            state.put("dailySnapshots", new HashMap<>(dailySnapshots));
 
             String json = objectMapper.writeValueAsString(state);
 
@@ -533,6 +577,18 @@ public class PortfolioManager {
                     this.tradeLogs.addAll(logs);
                 }
 
+                if (root.has("dailySnapshots")) {
+                    Map<String, Map<String, Object>> snaps = objectMapper.convertValue(
+                            root.get("dailySnapshots"),
+                            new TypeReference<Map<String, Map<String, Object>>>() {}
+                    );
+                    this.dailySnapshots.clear();
+                    if (snaps != null) {
+                        this.dailySnapshots.putAll(snaps);
+                    }
+                }
+                recordDailySnapshot();
+
                 log.info("==================================================");
                 log.info(">> 💾 [포트폴리오 영구 보존 복원 완료]");
                 log.info("   복원 보유 종목: {}개, 복원 잔고: ${}, 누적 손익: ${}",
@@ -565,11 +621,13 @@ public class PortfolioManager {
      */
     public Map<String, Object> getDashboardData() {
         double stockValuationUsd = 0.0;
+        double unrealizedPnlUsd = 0.0;
         List<Map<String, Object>> positionList = new ArrayList<>();
 
         for (Position p : positions.values()) {
             double valuation = p.getCurrentPrice() * p.getQuantity();
             stockValuationUsd += valuation;
+            unrealizedPnlUsd += p.getUnrealizedPnl();
 
             Map<String, Object> posMap = new HashMap<>();
             posMap.put("ticker", p.getTicker());
@@ -589,7 +647,13 @@ public class PortfolioManager {
 
         double totalAssetUsd = currentCashUsd + stockValuationUsd;
         double totalAssetKrw = totalAssetUsd * usdKrwRate;
+        double totalPnlUsd = totalAssetUsd - initialCashUsd;
         double totalReturnRate = ((totalAssetUsd - initialCashUsd) / initialCashUsd) * 100.0;
+
+        // 오늘 일별 스냅샷 최신화 후 날짜 내림차순(최신일 최상단) 정렬
+        recordDailySnapshot();
+        List<Map<String, Object>> sortedSnapshots = new ArrayList<>(dailySnapshots.values());
+        sortedSnapshots.sort((a, b) -> String.valueOf(b.get("date")).compareTo(String.valueOf(a.get("date"))));
 
         Map<String, Object> data = new HashMap<>();
         data.put("initialCapitalKrw", initialCapitalKrw);
@@ -603,9 +667,14 @@ public class PortfolioManager {
         data.put("totalReturnRate", Math.round(totalReturnRate * 100.0) / 100.0);
         data.put("cumulativeRealizedPnlUsd", Math.round(cumulativeRealizedPnlUsd * 100.0) / 100.0);
         data.put("cumulativeRealizedPnlKrw", Math.round(cumulativeRealizedPnlUsd * usdKrwRate));
+        data.put("unrealizedPnlUsd", Math.round(unrealizedPnlUsd * 100.0) / 100.0);
+        data.put("unrealizedPnlKrw", Math.round(unrealizedPnlUsd * usdKrwRate));
+        data.put("totalPnlUsd", Math.round(totalPnlUsd * 100.0) / 100.0);
+        data.put("totalPnlKrw", Math.round(totalPnlUsd * usdKrwRate));
         data.put("usdKrwRate", usdKrwRate);
         data.put("positions", positionList);
         data.put("tradeLogs", tradeLogs);
+        data.put("dailySnapshots", sortedSnapshots);
 
         return data;
     }

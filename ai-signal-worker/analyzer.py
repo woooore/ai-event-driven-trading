@@ -15,6 +15,7 @@ from openai import OpenAI
 from pydantic import BaseModel, Field
 from confluent_kafka import Producer
 import yfinance as yf
+import pandas as pd
 import feedparser
 
 try:
@@ -1159,6 +1160,141 @@ def get_financial_metrics_dict(ticker: str) -> dict:
         pass
     return res
 
+LAST_EARNINGS_SYNC_TS = 0.0
+
+def sync_real_earnings_from_yfinance(force: bool = False):
+    """
+    Yahoo Finance 공식 실적 공시 데이터(earnings_dates)를 직접 조회하여
+    가짜 시드가 아닌 100% 실제 발표일(YYYY-MM-DD), 실제 EPS, 예상 EPS, 서프라이즈(%)를 대시보드에 자동 동기화합니다.
+    (6시간 주기로 자동 갱신, OpenAI API 비용 $0)
+    """
+    global LAST_EARNINGS_SYNC_TS
+    now_ts = time.time()
+    if not force and (now_ts - LAST_EARNINGS_SYNC_TS < 21600):
+        return
+    LAST_EARNINGS_SYNC_TS = now_ts
+
+    target_tickers = [
+        "NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA", "AVGO",
+        "AMD", "NFLX", "PLTR", "ORCL", "LLY", "JPM", "COST", "MU", "TSM", "CRM", "NOW", "INTC"
+    ]
+    log_ts(f"📊 [실제 실적 공시 동기화] 미국 빅테크 Top {len(target_tickers)}개 종목의 Yahoo Finance 실제 실적 발표일·EPS 조회 시작...")
+    synced = 0
+
+    for ticker in target_tickers:
+        try:
+            tk = yf.Ticker(ticker)
+            ed = tk.get_earnings_dates(limit=8)
+            if ed is None or ed.empty:
+                continue
+
+            # Reported EPS가 존재하는(=실제로 이미 발표 완료된) 가장 최신 행 찾기
+            reported_row = None
+            reported_dt = None
+            for idx, row in ed.iterrows():
+                rep_eps = row.get("Reported EPS")
+                if rep_eps is not None and not pd.isna(rep_eps):
+                    reported_row = row
+                    reported_dt = idx
+                    break
+
+            if reported_row is None or reported_dt is None:
+                continue
+
+            actual_date_str = reported_dt.strftime("%Y-%m-%d")
+            actual_time_str = reported_dt.strftime("%H:%M:%S")
+            # 분기 계산 (실적 발표일 기준 직전 분기)
+            yr = reported_dt.year
+            mo = reported_dt.month
+            if mo in (1, 2, 3):
+                q_str = f"{yr - 1}년 4분기 (Q4)"
+            elif mo in (4, 5, 6):
+                q_str = f"{yr}년 1분기 (Q1)"
+            elif mo in (7, 8, 9):
+                q_str = f"{yr}년 2분기 (Q2)"
+            else:
+                q_str = f"{yr}년 3분기 (Q3)"
+
+            rep_eps = float(reported_row.get("Reported EPS"))
+            est_eps = reported_row.get("EPS Estimate")
+            est_eps = float(est_eps) if est_eps is not None and not pd.isna(est_eps) else None
+            surp_pct = reported_row.get("Surprise(%)")
+            if surp_pct is not None and not pd.isna(surp_pct):
+                surp_val = float(surp_pct)
+                # yfinance 버전에 따라 0.05 또는 5.0 형태일 수 있어 보정
+                if est_eps and abs(est_eps) > 0.01:
+                    calc_surp = ((rep_eps - est_eps) / abs(est_eps)) * 100.0
+                    if abs(surp_val - calc_surp) > abs(surp_val * 100.0 - calc_surp):
+                        surp_val = surp_val * 100.0
+                surp_val = round(surp_val, 2)
+            elif est_eps and abs(est_eps) > 0.01:
+                surp_val = round(((rep_eps - est_eps) / abs(est_eps)) * 100.0, 2)
+            else:
+                surp_val = 0.0
+
+            fin = get_financial_metrics_dict(ticker)
+            rev_g = fin.get("rev_growth_pct")
+            op_m = fin.get("op_margin_pct")
+            rev_b = fin.get("total_rev_b")
+
+            stock_name = TOP_50_US_STOCKS.get(ticker, {}).get("name", ticker)
+            if surp_val >= 2.0:
+                event_type = "어닝 서프라이즈"
+                sentiment = "호재"
+            elif surp_val <= -2.0:
+                event_type = "어닝 쇼크"
+                sentiment = "악재"
+            else:
+                event_type = "실적 발표"
+                sentiment = "호재" if surp_val >= 0 else "중립"
+
+            est_str = f"${est_eps:.2f}" if est_eps is not None else "집계중"
+            rev_g_str = f"전년비 {rev_g:+.1f}%" if rev_g is not None else "집계중"
+            op_m_str = f"영업이익률 {op_m:.1f}%" if op_m is not None else ""
+            rev_b_str = f"연환산 매출 ${rev_b:.1f}B" if rev_b is not None else ""
+
+            headline = (
+                f"{stock_name}, {q_str} 실제 EPS ${rep_eps:.2f} 발표 "
+                f"(예상 {est_str} 대비 {surp_val:+.2f}% {event_type})"
+            )
+            eps_summary = f"실제 EPS ${rep_eps:.2f} / 시장 컨센서스 {est_str} (서프라이즈 {surp_val:+.2f}%)"
+            revenue_summary = " | ".join([x for x in [rev_b_str, rev_g_str, op_m_str] if x]) or "Yahoo Finance 공식 재무 공시 반영"
+            ai_summary = (
+                f"[{actual_date_str} 공식 발표] {stock_name}의 {q_str} 확정 실적은 주당순이익(EPS) ${rep_eps:.2f}로 "
+                f"시장 예상치({est_str}) 대비 {surp_val:+.2f}%를 기록했습니다. ({revenue_summary})"
+            )
+
+            payload = {
+                "id": f"yf-real-{ticker.lower()}-{actual_date_str}",
+                "ticker": ticker,
+                "stockName": stock_name,
+                "date": actual_date_str,
+                "time": actual_time_str,
+                "quarter": q_str,
+                "eventType": event_type,
+                "headline": headline,
+                "epsSummary": eps_summary,
+                "revenueSummary": revenue_summary,
+                "aiSummary": ai_summary,
+                "sentiment": sentiment,
+                "stockImpactPct": surp_val,
+                "timestamp": int(reported_dt.timestamp() * 1000),
+                "detailEpsActual": f"실제 확정 EPS ${rep_eps:.2f}",
+                "detailEpsEstimate": f"시장 컨센서스 {est_str}",
+                "detailEpsSurprise": f"예상치 대비 {surp_val:+.2f}% ({event_type})",
+                "detailRevActual": rev_b_str or "공시 재무 반영",
+                "detailRevEstimate": "Yahoo Finance 공식 공시 기준",
+                "detailRevGrowthYoY": rev_g_str,
+                "detailGuidance": f"{actual_date_str} 공식 실적 공시 데이터(Yahoo Finance) 자동 동기화 완료",
+                "detailKeyDrivers": f"• [실제 발표일] {actual_date_str} ({q_str})\n• [EPS 실적] 실제 ${rep_eps:.2f} vs 예상 {est_str} ({surp_val:+.2f}%)\n• [재무 성장성] {revenue_summary}",
+                "detailMarketReaction": f"Yahoo Finance 공식 공시 서프라이즈 {surp_val:+.2f}% 반영"
+            }
+            send_http_post("/api/earnings", payload)
+            synced += 1
+        except Exception as e:
+            log_ts(f"   [실적 동기화 스킵] {ticker}: {e}")
+    log_ts(f"✅ [실제 실적 공시 동기화 완료] 총 {synced}개 빅테크 실제 발표일·EPS 업데이트 완료")
+
 def maybe_process_earnings_event(ticker: str, stock_name: str, headline: str, news_text: str, pct_change: float):
     """
     미국 시총 Top 100 기업의 뉴스 중 실제 실적/가이던스 발표를 감지하여 100% 한글 상세 리포트로 전송.
@@ -2152,10 +2288,12 @@ def main():
     log_ts("==================================================")
 
     get_market_regime(force_refresh=True)
+    sync_real_earnings_from_yfinance(force=True)
     maybe_generate_hourly_briefing(force=True)
 
     while True:
         get_market_regime()
+        sync_real_earnings_from_yfinance()
         if args.scan_all_universe:
             for ticker in list(WATCHLIST_UNIVERSE.keys())[:20]:
                 process_single_ticker(ticker)

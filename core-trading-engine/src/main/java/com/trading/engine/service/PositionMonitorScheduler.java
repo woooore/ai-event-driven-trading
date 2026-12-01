@@ -61,8 +61,16 @@ public class PositionMonitorScheduler {
     }
 
     /**
+     * 5분마다 오늘(KST) 기준 일별 총 평가자산 및 누적 실현·평가 손익 스냅샷 영구 저장
+     */
+    @Scheduled(fixedRate = 300000, initialDelay = 15000)
+    public void recordPeriodicDailySnapshot() {
+        portfolioManager.persistState();
+    }
+
+    /**
      * 10초마다 보유 포지션의 실시간 현재가(프리마켓/정규장/애프터마켓 포함)를 감시하고
-     * 목표 익절선(+3.0%), 트레일링 스탑, 타임 컷, 안전 손절 조건 검사 및 자동 체결
+     * 본절 보호 방패(+4.5%->+0.5%), 트레일링 스탑(+8%/-5%), 타임 컷, 안전 손절(-6.5%) 조건 검사 및 자동 체결
      */
     @Scheduled(fixedDelay = 10000, initialDelay = 3000)
     public void monitorPositions() {
