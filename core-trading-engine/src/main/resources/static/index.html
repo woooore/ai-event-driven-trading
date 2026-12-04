@@ -2398,12 +2398,16 @@
     .term-feed-item.sell { border-left-color: #f43f5e; background: rgba(244, 63, 94, 0.07); }
     .term-feed-item.hold { border-left-color: #f59e0b; }
 
-    /* COSMIC AI RADAR & TOP RANKING HERO ROW (v1204.2) */
+    /* COSMIC AI RADAR & TOP RANKING HERO ROW (v1204.3 — 확대·줌·직접 클릭 지원) */
     .cmd-grid-hero {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1.55fr 1fr;
       gap: 14px;
       margin-bottom: 14px;
+    }
+
+    .cmd-grid-hero.cosmos-expanded {
+      grid-template-columns: 1fr;
     }
 
     @media (max-width: 1100px) {
@@ -2413,11 +2417,39 @@
     .cosmos-stage {
       position: relative;
       width: 100%;
-      height: 330px;
-      border-radius: 10px;
+      height: 480px;
+      border-radius: 12px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 50%, rgba(30, 27, 75, 0.72) 0%, rgba(5, 8, 17, 0.98) 72%);
-      border: 1px solid rgba(99, 102, 241, 0.25);
+      background: radial-gradient(circle at 50% 50%, rgba(30, 27, 75, 0.78) 0%, rgba(4, 7, 16, 0.99) 74%);
+      border: 1px solid rgba(99, 102, 241, 0.32);
+      transition: height 0.22s ease;
+      cursor: grab;
+    }
+
+    .cosmos-stage.expanded {
+      height: 74vh;
+      min-height: 580px;
+    }
+
+    .cosmos-stage:active {
+      cursor: grabbing;
+    }
+
+    .cosmos-hover-tip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      z-index: 10;
+      white-space: nowrap;
     }
 
     #cosmic-ai-canvas {
@@ -2612,7 +2644,7 @@
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1204.2</span>
+          <span>🏷️ v1204.3</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2660,16 +2692,19 @@
           <div class="term-panel-header">
             <div class="term-panel-title">
               <span class="term-dot" style="background:#a78bfa; box-shadow:0 0 10px #a78bfa;"></span>
-              NEURAL UNIVERSE // AI 실시간 탐색 은하
+              NEURAL UNIVERSE // AI 실시간 탐색 은하 (기업 직접 클릭 · 휠 줌 · 드래그 회전)
             </div>
             <div class="term-panel-actions">
-              <button class="term-link-btn" style="background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7;" onclick="triggerCosmicTradeEffect('BUY', 'NVDA', 10, 142.50)" title="매수 체결 시 우주 쇼크웨이브 이펙트 미리보기">⚡ 체결액션 테스트</button>
-              <span class="term-live-tag">ORBIT LIVE</span>
+              <button class="term-link-btn" onclick="adjustCosmicZoom(0.2)" title="우주 확대">🔍+</button>
+              <button class="term-link-btn" onclick="adjustCosmicZoom(-0.2)" title="우주 축소">🔍-</button>
+              <button class="term-link-btn" id="btn-cosmos-expand" style="background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: #38bdf8;" onclick="toggleCosmicExpand()" title="우주 화면 크게 보기">⛶ 크게 보기</button>
+              <button class="term-link-btn" style="background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7;" onclick="triggerCosmicTradeEffect('BUY', 'NVDA', 10, 142.50)" title="매수 체결 시 우주 쇼크웨이브 이펙트 미리보기">⚡ 체결액션</button>
               <button class="term-hide-btn" onclick="toggleCmdWidget('cosmos')" title="위젯 숨기기">✕</button>
             </div>
           </div>
-          <div class="cosmos-stage">
+          <div class="cosmos-stage" id="cosmos-stage">
             <canvas id="cosmic-ai-canvas"></canvas>
+            <div id="cosmos-hover-tip" class="cosmos-hover-tip"></div>
             <div class="cosmos-hud-overlay">
               <span id="cosmos-scan-status">● SCANNING TOP 50 US EQUITIES · 3D ORBIT ACTIVE</span>
               <span style="display: flex; gap: 10px;">
@@ -2701,7 +2736,7 @@
               <button class="term-hide-btn" onclick="toggleCmdWidget('toprank')" title="위젯 숨기기">✕</button>
             </div>
           </div>
-          <div id="cmd-top-rank-list" style="overflow-y: auto; max-height: 365px; padding-right: 2px;">
+          <div id="cmd-top-rank-list" style="overflow-y: auto; max-height: 515px; padding-right: 2px;">
             <div style="color: #64748b; font-size: 12px; text-align: center; padding: 36px 0;">AI 매수 우선순위 랭킹 계산 중...</div>
           </div>
         </div>
@@ -5401,6 +5436,27 @@
     let cosmicSpinBoost = 0;
     let cosmicTargetTicker = null;
     let cosmicFlashTimer = null;
+    let cosmicZoom = 1.15;
+    let cosmicDragAngle = 0;
+    let cosmicHoveredTicker = null;
+    let cosmicRenderedNodes = [];
+    let cosmicResizeFn = null;
+
+    function adjustCosmicZoom(delta) {
+      cosmicZoom = Math.max(0.7, Math.min(2.4, Number((cosmicZoom + delta).toFixed(2))));
+    }
+
+    function toggleCosmicExpand() {
+      const stage = document.getElementById('cosmos-stage');
+      const hero = document.getElementById('cmd-row-hero');
+      const btn = document.getElementById('btn-cosmos-expand');
+      if (!stage || !hero) return;
+      const expanded = !stage.classList.contains('expanded');
+      stage.classList.toggle('expanded', expanded);
+      hero.classList.toggle('cosmos-expanded', expanded);
+      if (btn) btn.textContent = expanded ? '🗗 원래 크기' : '⛶ 크게 보기';
+      setTimeout(() => { if (cosmicResizeFn) cosmicResizeFn(); }, 250);
+    }
 
     function closeQuantDetailModal() {
       const m = document.getElementById('quant-detail-modal');
@@ -5577,8 +5633,75 @@
           ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
         }
       }
+      cosmicResizeFn = resize;
       resize();
       window.addEventListener('resize', resize);
+
+      // 마우스 휠 확대/축소 + 드래그 회전 + 궤도 기업 직접 클릭 선택
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragMoved = false;
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        adjustCosmicZoom(e.deltaY < 0 ? 0.14 : -0.14);
+      }, { passive: false });
+
+      canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        if (isDragging) {
+          const dx = e.clientX - dragStartX;
+          if (Math.abs(dx) > 3) dragMoved = true;
+          cosmicDragAngle += dx * 0.008;
+          dragStartX = e.clientX;
+        }
+        let hit = null;
+        for (const rn of cosmicRenderedNodes) {
+          const d = Math.hypot(mx - rn.sx, my - rn.sy);
+          if (d <= 26) { hit = rn; break; }
+        }
+        cosmicHoveredTicker = hit ? hit.ticker : null;
+        canvas.style.cursor = hit ? 'pointer' : (isDragging ? 'grabbing' : 'grab');
+        const tip = document.getElementById('cosmos-hover-tip');
+        if (tip) {
+          if (hit) {
+            tip.style.display = 'block';
+            tip.style.left = `${Math.min(rect.width - 190, Math.max(10, mx + 14))}px`;
+            tip.style.top = `${Math.max(34, my - 28)}px`;
+            tip.textContent = `${hit.ticker} · ${hit.action} · ${hit.score || '-'}점 (클릭 시 상세)`;
+          } else {
+            tip.style.display = 'none';
+          }
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        cosmicHoveredTicker = null;
+        const tip = document.getElementById('cosmos-hover-tip');
+        if (tip) tip.style.display = 'none';
+      });
+
+      canvas.addEventListener('click', (e) => {
+        if (dragMoved) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        for (const rn of cosmicRenderedNodes) {
+          if (Math.hypot(mx - rn.sx, my - rn.sy) <= 28) {
+            openTopRankDetailModal(rn.ticker);
+            return;
+          }
+        }
+      });
 
       let rotY = 0;
       function draw() {
@@ -5589,7 +5712,7 @@
         ctx.clearRect(0, 0, w, h);
         const cx = w / 2;
         const cy = h / 2;
-        const scaleR = Math.min(w, h) * 0.44;
+        const scaleR = Math.min(w, h) * 0.43 * cosmicZoom;
 
         rotY += 0.004 + cosmicSpinBoost;
         cosmicSpinBoost *= 0.94;
@@ -5637,16 +5760,19 @@
           { ticker: 'GOOGL', action: 'HOLD', isHeld: false, angle: 4.8, radius: 0.78, tilt: -0.1, speed: 0.0035 }
         ];
 
+        cosmicRenderedNodes = [];
         for (const n of activeNodes) {
           n.angle += n.speed + cosmicSpinBoost * 0.5;
+          const effAngle = n.angle + cosmicDragAngle;
           const rx = scaleR * n.radius * 1.18;
           const ry = scaleR * n.radius * 0.52;
-          const px = cx + Math.cos(n.angle) * rx;
-          const py = cy + Math.sin(n.angle) * ry + Math.cos(n.angle) * n.tilt * 30;
-          const depth = (Math.sin(n.angle) + 1.5) / 2.5;
+          const px = cx + Math.cos(effAngle) * rx;
+          const py = cy + Math.sin(effAngle) * ry + Math.cos(effAngle) * n.tilt * 34;
+          const depth = (Math.sin(effAngle) + 1.5) / 2.5;
+          cosmicRenderedNodes.push({ ticker: n.ticker, action: n.action, score: n.score, sx: px, sy: py });
 
           const color = n.isHeld ? '#38bdf8' : (n.action === 'BUY' ? '#34d399' : (n.action === 'SELL' ? '#fb7185' : '#fbbf24'));
-          const isLocked = cosmicTargetTicker && n.ticker === cosmicTargetTicker;
+          const isLocked = (cosmicTargetTicker && n.ticker === cosmicTargetTicker) || (cosmicHoveredTicker && n.ticker === cosmicHoveredTicker);
 
           // BUY 또는 락온 종목은 중심 코어와 신경망 빔 연결
           if (n.action === 'BUY' || n.isHeld || isLocked) {

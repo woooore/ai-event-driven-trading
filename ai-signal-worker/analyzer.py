@@ -1175,11 +1175,17 @@ def sync_real_earnings_from_yfinance(force: bool = False):
     LAST_EARNINGS_SYNC_TS = now_ts
 
     target_tickers = [
-        "NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA", "AVGO",
-        "AMD", "NFLX", "PLTR", "ORCL", "LLY", "JPM", "COST", "MU", "TSM", "CRM", "NOW", "INTC"
+        "AAPL", "NVDA", "MSFT", "AMZN", "GOOGL", "META", "BRK-B", "AVGO", "TSLA", "LLY",
+        "WMT", "JPM", "V", "UNH", "XOM", "ORCL", "MA", "COST", "HD", "PG",
+        "JNJ", "NFLX", "ABBV", "BAC", "CRM", "CVX", "KO", "MRK", "AMD", "PEP",
+        "TMO", "LIN", "ACN", "MCD", "CSCO", "ADBE", "WFC", "ABT", "GE", "PM",
+        "IBM", "QCOM", "TXN", "INTU", "CAT", "NOW", "ISRG", "AMAT", "MS", "GS"
     ]
-    log_ts(f"📊 [실제 실적 공시 동기화] 미국 빅테크 Top {len(target_tickers)}개 종목의 Yahoo Finance 실제 실적 발표일·EPS 조회 시작...")
+    today_str = get_now_kst().strftime("%Y-%m-%d")
+    min_date_str = "2026-07-01"  # 2026년 3분기 이후 발표 실적만 반영
+    log_ts(f"📊 [실제 실적 공시 동기화] S&P50·나스닥10 ({len(target_tickers)}개 종목) 2026 Q3 이후 실적 + 향후 발표 예정일 조회 시작...")
     synced = 0
+    upcoming_list = []
 
     for ticker in target_tickers:
         try:
@@ -1188,20 +1194,54 @@ def sync_real_earnings_from_yfinance(force: bool = False):
             if ed is None or ed.empty:
                 continue
 
-            # Reported EPS가 존재하는(=실제로 이미 발표 완료된) 가장 최신 행 찾기
+            # 1) 향후 발표 예정일 찾기 (Reported EPS가 비어 있고 날짜가 오늘 이후인 가장 가까운 일정)
+            nearest_future_row = None
+            nearest_future_dt = None
+            # 2) 이미 발표 완료된 가장 최신 행 찾기 (Reported EPS 존재 & 2026-07-01 이후)
             reported_row = None
             reported_dt = None
+
             for idx, row in ed.iterrows():
                 rep_eps = row.get("Reported EPS")
-                if rep_eps is not None and not pd.isna(rep_eps):
-                    reported_row = row
-                    reported_dt = idx
-                    break
+                row_date_str = idx.strftime("%Y-%m-%d")
+                if rep_eps is None or pd.isna(rep_eps):
+                    if row_date_str >= today_str:
+                        if nearest_future_dt is None or row_date_str < nearest_future_dt.strftime("%Y-%m-%d"):
+                            nearest_future_dt = idx
+                            nearest_future_row = row
+                else:
+                    if reported_row is None and row_date_str >= min_date_str:
+                        reported_row = row
+                        reported_dt = idx
+
+            stock_name = TOP_50_US_STOCKS.get(ticker, {}).get("name", ticker)
+
+            # 향후 예정 실적 등록 후보 추가
+            if nearest_future_dt is not None:
+                f_date = nearest_future_dt.strftime("%Y-%m-%d")
+                f_yr, f_mo = nearest_future_dt.year, nearest_future_dt.month
+                f_q = f"{f_yr - 1}년 4분기 (Q4)" if f_mo in (1, 2, 3) else (f"{f_yr}년 1분기 (Q1)" if f_mo in (4, 5, 6) else (f"{f_yr}년 2분기 (Q2)" if f_mo in (7, 8, 9) else f"{f_yr}년 3분기 (Q3)"))
+                f_est = nearest_future_row.get("EPS Estimate")
+                f_est_str = f"예상 EPS ${float(f_est):.2f}" if (f_est is not None and not pd.isna(f_est)) else "컨센서스 집계중"
+                upcoming_list.append({
+                    "ticker": ticker,
+                    "stockName": stock_name,
+                    "expectedDate": f_date,
+                    "expectedTimeKst": nearest_future_dt.strftime("%H:%M") + " 현지공시 기준",
+                    "quarter": f_q,
+                    "marketTiming": "공식 실적 발표 예정",
+                    "epsConsensus": f_est_str,
+                    "revenueConsensus": "Yahoo Finance 공식 컨센서스",
+                    "keyWatchPoints": f"{stock_name} 차기 분기 실적 및 가이던스 발표 (S&P50·나스닥10 핵심 종목)",
+                    "impliedVolatility": "공시 예정"
+                })
 
             if reported_row is None or reported_dt is None:
                 continue
 
             actual_date_str = reported_dt.strftime("%Y-%m-%d")
+            if actual_date_str < min_date_str:
+                continue
             actual_time_str = reported_dt.strftime("%H:%M:%S")
             # 분기 계산 (실적 발표일 기준 직전 분기)
             yr = reported_dt.year
@@ -1293,7 +1333,12 @@ def sync_real_earnings_from_yfinance(force: bool = False):
             synced += 1
         except Exception as e:
             log_ts(f"   [실적 동기화 스킵] {ticker}: {e}")
-    log_ts(f"✅ [실제 실적 공시 동기화 완료] 총 {synced}개 빅테크 실제 발표일·EPS 업데이트 완료")
+    if upcoming_list:
+        try:
+            send_http_post("/api/earnings/upcoming", upcoming_list)
+        except Exception as e:
+            log_ts(f"   [향후 실적 예정 전송 오류]: {e}")
+    log_ts(f"✅ [실제 실적 공시 동기화 완료] 2026 Q3 이후 확정 {synced}건 + 향후 발표 예정 {len(upcoming_list)}건 업데이트 완료")
 
 def maybe_process_earnings_event(ticker: str, stock_name: str, headline: str, news_text: str, pct_change: float):
     """
