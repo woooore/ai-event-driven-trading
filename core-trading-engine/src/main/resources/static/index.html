@@ -2028,167 +2028,571 @@
       color: #ffffff;
     }
 
+    /* ============================================================
+       HFT QUANT TERMINAL COMMAND CENTER THEME (v1204.1)
+       ============================================================ */
+    body {
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .container {
+      max-width: 1580px;
+      padding: 12px 16px 48px;
+    }
+
+    /* TOP HUD NAVBAR */
+    .terminal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: rgba(9, 13, 24, 0.94);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .term-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .term-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      letter-spacing: -0.04em;
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.45);
+    }
+
+    .term-brand-text h1 {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+    }
+
+    .term-brand-text p {
+      font-size: 11px;
+      color: #64748b;
+      font-family: var(--font-mono);
+    }
+
+    /* TOP HORIZONTAL MENU */
+    .top-menu-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .top-menu-nav .nav-tab-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .top-menu-nav .nav-tab-btn:hover {
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(99, 102, 241, 0.4);
+      color: #e2e8f0;
+    }
+
+    .top-menu-nav .nav-tab-btn.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(6, 182, 212, 0.20));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+
+    .term-hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      flex-wrap: wrap;
+    }
+
+    .term-clock {
+      color: #e2e8f0;
+      font-weight: 700;
+      padding: 5px 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+    }
+
+    /* LIVE FEED TICKER STRIP */
+    .live-feed-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 14px;
+      background: rgba(11, 16, 29, 0.92);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      border-radius: 9px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      overflow: hidden;
+    }
+
+    .live-feed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 5px;
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fb7185;
+      font-weight: 800;
+      font-size: 10.5px;
+      white-space: nowrap;
+      letter-spacing: 0.05em;
+    }
+
+    .live-feed-text {
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    /* WIDGET CUSTOMIZER BAR */
+    .widget-selector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: rgba(11, 16, 29, 0.88);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .widget-chip-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .widget-toggle-chip {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      color: #64748b;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .widget-toggle-chip.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .widget-toggle-chip:hover {
+      border-color: rgba(99, 102, 241, 0.55);
+      color: #e2e8f0;
+    }
+
+    /* COMMAND CENTER BENTO TERMINAL GRID */
+    .cmd-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .cmd-grid-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .cmd-grid-3 { grid-template-columns: 1fr 1fr; }
+      .cmd-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 780px) {
+      .cmd-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .term-panel {
+      background: rgba(10, 15, 28, 0.92);
+      border: 1px solid rgba(99, 102, 241, 0.24);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      min-width: 0;
+    }
+
+    .term-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .term-panel-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-transform: uppercase;
+    }
+
+    .term-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 8px #22d3ee;
+    }
+
+    .term-panel-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .term-live-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .term-link-btn {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .term-hide-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #64748b;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .term-hide-btn:hover {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .term-big-pnl {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .term-stat-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .term-mini-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .term-mini-label {
+      font-size: 10.5px;
+      color: #64748b;
+      font-family: var(--font-mono);
+      margin-bottom: 2px;
+    }
+
+    .term-mini-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .term-feed-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 3px solid #38bdf8;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .term-feed-item.buy { border-left-color: #10b981; background: rgba(16, 185, 129, 0.06); }
+    .term-feed-item.sell { border-left-color: #f43f5e; background: rgba(244, 63, 94, 0.07); }
+    .term-feed-item.hold { border-left-color: #f59e0b; }
+
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- HEADER -->
-    <header>
-      <div class="brand">
-        <div class="brand-icon">📈</div>
-        <div class="brand-title">
-          <h1>AI Event-Driven Trading Dashboard</h1>
-          <p>나스닥/미국 전 종목 실시간 AI 뉴스 감지 & 2,000만원 가상 자동 매매 엔진</p>
+    <!-- TOP HUD NAVBAR (메뉴 상단 고정 스타일) -->
+    <div class="terminal-topbar">
+      <div class="term-brand">
+        <div class="term-logo">AQ</div>
+        <div class="term-brand-text">
+          <h1>AI-QUANT // US EVENT-DRIVEN BOT</h1>
+          <p>HFT 5-TEAM COMMITTEE · MACRO REGIME · AUTO PORTFOLIO</p>
         </div>
       </div>
-      <div class="header-badges">
-        <div class="badge" style="background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.4); color: #a5b4fc; font-family: var(--font-mono);" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1201.1</span>
-        </div>
-        <button class="btn-reset-portfolio" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
-          <span>🔄 데이터 초기화</span>
+
+      <!-- 상단 메인 메뉴 네비게이션 -->
+      <nav class="top-menu-nav" aria-label="메인 메뉴">
+        <button class="nav-tab-btn active" id="btn-tab-realtime" onclick="switchMainTab('realtime')">
+          <span>🎛️</span><span>커맨드센터</span>
         </button>
-        <div class="badge badge-live">
-          <div class="pulse-dot"></div>
-          <span>KAFKA PIPELINE ACTIVE</span>
-        </div>
-        <div class="badge badge-night">
-          <span>🌙 24H AUTONOMOUS MODE</span>
-        </div>
-      </div>
-    </header>
+        <button class="nav-tab-btn" id="btn-tab-balance" onclick="switchMainTab('balance')">
+          <span>💼</span><span>보유잔고</span>
+          <span class="tab-badge" id="tab-balance-count-badge" style="background: rgba(99, 102, 241, 0.25); color: #a5b4fc; font-size: 10px; padding: 1px 6px;">0</span>
+        </button>
+        <button class="nav-tab-btn" id="btn-tab-logs" onclick="switchMainTab('logs')">
+          <span>🔍</span><span>AI 감지로그</span>
+          <span class="tab-badge" id="log-count-badge" style="background: rgba(16, 185, 129, 0.22); color: #34d399; font-size: 10px; padding: 1px 6px;">LIVE</span>
+        </button>
+        <button class="nav-tab-btn" id="btn-tab-diary" onclick="switchMainTab('diary')">
+          <span>📖</span><span>일별자산·일기장</span>
+          <span class="tab-badge" id="diary-day-count-badge" style="font-size: 10px; padding: 1px 6px;">0일</span>
+        </button>
+        <button class="nav-tab-btn" id="btn-tab-earnings" onclick="switchMainTab('earnings')">
+          <span>🏆</span><span>실적발표</span>
+          <span class="tab-badge" id="earnings-count-badge" style="background: rgba(245, 158, 11, 0.22); color: #fbbf24; font-size: 10px; padding: 1px 6px;">REAL</span>
+        </button>
+        <button class="nav-tab-btn" id="btn-tab-briefing" onclick="switchMainTab('briefing')">
+          <span>✨</span><span>AI 브리핑</span>
+        </button>
+      </nav>
 
-    <!-- STRATEGY BANNER -->
-    <div class="strategy-banner">
-      <div>
-        <strong>⚡ 적용 퀀트 & AI 로보어드바이저 룰:</strong> <strong>거시 국면 자동제어(VIX·QQQ·US10Y)</strong> | <strong>기관수급(RVOL)·MA50·상대강도(RS)</strong> | <strong>본절 보호 방패(+4.5% 도달 시 +0.5% 무손실 잠금)</strong> | <strong>익절 상한 없음</strong> | 트레일링 스탑(+8%/-5%) | 안전 손절 <strong>-6.5%</strong> | CEO 스캔들 즉시 매도
-      </div>
-      <div class="strategy-tags">
-        <span class="strat-pill" style="color: #38bdf8;">🌐 MACRO REGIME (VIX·QQQ)</span>
-        <span class="strat-pill" style="color: #facc15;">📊 기관수급 RVOL · RS</span>
-        <span class="strat-pill" style="color: #34d399;">🛡️ 본절 방패 (+4.5%→+0.5%)</span>
-        <span class="strat-pill" style="color: #6ee7b7;">🎯 TRAILING (+8%/-5%)</span>
-        <span class="strat-pill" style="color: #fca5a5;">손절: -6.5%</span>
+      <!-- 우측 실시간 상태 & 버전 -->
+      <div class="term-hud-right">
+        <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
+        <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
+          <span>🏷️ v1204.1</span>
+        </span>
+        <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
+          <span>🔄 초기화</span>
+        </button>
       </div>
     </div>
 
-    <!-- 🌐 LIVE MACRO MARKET REGIME BAR -->
-    <div id="macro-regime-bar" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; margin-bottom: 18px; border-radius: 14px; background: linear-gradient(90deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95)); border: 1px solid rgba(99, 102, 241, 0.28); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);">
-      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <span style="font-size: 13px; font-weight: 800; color: #e2e8f0;">🌐 실시간 미국 거시 국면</span>
-        <span id="macro-regime-badge" class="badge" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); font-weight: 800; font-size: 12px;">중립 · 주도주 선별 모드</span>
-        <span id="macro-regime-summary" style="font-size: 12px; color: #94a3b8;">거시경제 지표(VIX·QQQ·SPY·미10년물) 동기화 중...</span>
+    <!-- LIVE FEED TICKER STRIP -->
+    <div class="live-feed-strip">
+      <span class="live-feed-pill"><span class="pulse-dot" style="width: 6px; height: 6px;"></span> LIVE FEED</span>
+      <div class="live-feed-text" id="live-feed-ticker-text">
+        MACRO REGIME SYNCING · BREAKEVEN SHIELD (+4.5% → +0.5%) · UNLIMITED UPSIDE · TRAILING (+8% / -5%) · HARD STOP (-6.5%) · 5-TEAM COMMITTEE ACTIVE
       </div>
-      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 12px;">
-        <span class="strat-pill" style="color: #f8fafc;">VIX <strong id="macro-vix-val" style="color: #fbbf24;">18.0</strong></span>
-        <span class="strat-pill" style="color: #f8fafc;">QQQ <strong id="macro-qqq-val" style="color: #34d399;">+0.00%</strong></span>
-        <span class="strat-pill" style="color: #f8fafc;">SPY <strong id="macro-spy-val" style="color: #34d399;">+0.00%</strong></span>
-        <span class="strat-pill" style="color: #f8fafc;">미10년물 <strong id="macro-us10y-val" style="color: #a5b4fc;">4.20%</strong></span>
-        <span class="strat-pill" style="color: #67e8f9;">AI 비중배수 <strong id="macro-size-val">90%</strong></span>
-      </div>
+      <span style="color: #34d399; font-weight: 700; white-space: nowrap; font-size: 11px;">● 22:30~06:00 KST AUTO</span>
     </div>
 
-    <!-- METRICS CARDS -->
-    <div class="metrics-grid">
-      <!-- 1. 총 평가 자산 -->
-      <div class="card">
-        <div class="card-label">
-          <span>총 평가 자산 (TOTAL ASSET)</span>
-          <span style="font-size: 16px;">💼</span>
-        </div>
-        <div class="card-value" id="val-total-asset-krw">₩10,000,000</div>
-        <div class="card-sub">
-          <span id="val-total-asset-usd">$7,407.41</span>
-          <span id="val-total-return" class="profit-positive" style="margin-left: auto; font-weight: 700;">+0.00%</span>
-        </div>
-      </div>
-
-      <!-- 2. 가용 현금 잔고 -->
-      <div class="card">
-        <div class="card-label">
-          <span>가용 현금 잔고 (CASH BALANCE)</span>
-          <span style="font-size: 16px;">💵</span>
-        </div>
-        <div class="card-value" id="val-cash-krw">₩10,000,000</div>
-        <div class="card-sub">
-          <span>USD 잔고: </span>
-          <span id="val-cash-usd" style="color: #ffffff;">$7,407.41</span>
-        </div>
-      </div>
-
-      <!-- 3. 보유 주식 평가액 -->
-      <div class="card">
-        <div class="card-label">
-          <span>보유 주식 평가액 (HOLDINGS)</span>
-          <span style="font-size: 16px;">📊</span>
-        </div>
-        <div class="card-value" id="val-stock-krw">₩0</div>
-        <div class="card-sub">
-          <span id="val-stock-usd">$0.00</span>
-          <span id="val-stock-count" style="margin-left: auto;">0개 종목 보유</span>
-        </div>
-      </div>
-
-      <!-- 4. 총 누적 손익 (실현 + 평가) -->
-      <div class="card">
-        <div class="card-label">
-          <span>총 누적 손익 (실현 + 평가)</span>
-          <span style="font-size: 16px;">🎯</span>
-        </div>
-        <div class="card-value" id="val-pnl-usd">+$0.00</div>
-        <div class="card-sub" style="flex-wrap: wrap; gap: 4px;">
-          <span id="val-pnl-krw">₩0원</span>
-          <span id="val-pnl-breakdown" style="margin-left: auto; color: var(--text-muted); font-size: 11px;">실현 $0.00 · 평가 $0.00</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB NAVIGATION BAR -->
-    <div class="nav-tabs-bar">
-      <button class="nav-tab-btn active" id="btn-tab-realtime" onclick="switchMainTab('realtime')">
-        <span style="font-size: 16px;">📊</span>
-        <span>실시간 트레이딩 대시보드</span>
-      </button>
-      <button class="nav-tab-btn" id="btn-tab-balance" onclick="switchMainTab('balance')">
-        <span style="font-size: 16px;">💼</span>
-        <span>보유 잔고 (현재 보유 종목)</span>
-        <span class="tab-badge" id="tab-balance-count-badge" style="background: rgba(99, 102, 241, 0.2); color: #a5b4fc;">0종목</span>
-      </button>
-      <button class="nav-tab-btn" id="btn-tab-briefing" onclick="switchMainTab('briefing')">
-        <span style="font-size: 16px;">✨</span>
-        <span>AI 글로벌 브리핑 (1시간 단위)</span>
-        <span class="tab-badge" style="background: rgba(49, 130, 246, 0.2); color: #60a5fa;">HOURLY AI</span>
-      </button>
-      <button class="nav-tab-btn" id="btn-tab-logs" onclick="switchMainTab('logs')">
-        <span style="font-size: 16px;">🔍</span>
-        <span>실시간 AI 종목 감지 로그</span>
-        <span class="tab-badge" id="log-count-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">LIVE</span>
-      </button>
-      <button class="nav-tab-btn" id="btn-tab-diary" onclick="switchMainTab('diary')">
-        <span style="font-size: 16px;">📖</span>
-        <span>일별 매매 일지 & 일기장 (Daily Trading Diary)</span>
-        <span class="tab-badge" id="diary-day-count-badge">0일</span>
-      </button>
-      <button class="nav-tab-btn" id="btn-tab-earnings" onclick="switchMainTab('earnings')">
-        <span style="font-size: 16px;">🏆</span>
-        <span>실적 발표 & 어닝스 (Top 100)</span>
-        <span class="tab-badge" id="earnings-count-badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">EARNINGS</span>
-      </button>
-    </div>
-
-    <!-- TAB 1: 실시간 트레이딩 모니터링 -->
+    <!-- TAB 1: 🎛️ 종합 커맨드센터 (위젯 커스터마이징 + 한눈에 보는 터미널 대시보드) -->
     <div id="tab-pane-realtime">
-      <!-- MAIN TWO-COLUMN SECTION -->
-      <div class="main-grid">
-        <!-- LEFT: ACTIVE POSITIONS -->
-        <div class="section-card">
-          <div class="section-header">
-            <div class="section-title">
-              <span>📌 실시간 보유 종목 (ACTIVE POSITIONS)</span>
-              <span id="badge-holding-count" class="badge" style="background: rgba(99,102,241,0.2); color: #a5b4fc; font-size: 11px;">0</span>
+      <!-- 🎛️ 사용자 맞춤 위젯 선택 바 (ON/OFF 토글 + 브라우저 영구 저장) -->
+      <div class="widget-selector-bar">
+        <div class="widget-chip-group">
+          <span style="font-size: 11.5px; font-weight: 800; color: #a5b4fc; font-family: var(--font-mono); margin-right: 4px;">🎛️ 표시 위젯 선택:</span>
+          <button class="widget-toggle-chip active" data-widget="wallet" onclick="toggleCmdWidget('wallet')">💰 지갑·총손익</button>
+          <button class="widget-toggle-chip active" data-widget="macro" onclick="toggleCmdWidget('macro')">🌐 거시국면(VIX·QQQ)</button>
+          <button class="widget-toggle-chip active" data-widget="aisignals" onclick="toggleCmdWidget('aisignals')">🔍 AI 최신감지</button>
+          <button class="widget-toggle-chip active" data-widget="positions" onclick="toggleCmdWidget('positions')">📌 보유포지션</button>
+          <button class="widget-toggle-chip active" data-widget="trades" onclick="toggleCmdWidget('trades')">⚡ 실시간체결</button>
+          <button class="widget-toggle-chip active" data-widget="daily" onclick="toggleCmdWidget('daily')">📅 일별자산추이</button>
+          <button class="widget-toggle-chip active" data-widget="earnings" onclick="toggleCmdWidget('earnings')">🏆 최신실적</button>
+          <button class="widget-toggle-chip active" data-widget="briefing" onclick="toggleCmdWidget('briefing')">✨ 최신브리핑</button>
+          <button class="widget-toggle-chip active" data-widget="journey" onclick="toggleCmdWidget('journey')">📊 종목타임라인</button>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button class="term-link-btn" onclick="applyWidgetPreset('ALL')">전체 켜기</button>
+          <button class="term-link-btn" style="background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.4); color: #6ee7b7;" onclick="applyWidgetPreset('CORE')">핵심만 보기</button>
+        </div>
+      </div>
+
+      <!-- ROW 1: 3-COLUMN TOP TELEMETRY (WALLET / MACRO / LIVE AI SIGNALS) -->
+      <div class="cmd-grid-3" id="cmd-row-1">
+        <!-- PANEL 1: WALLET & ALL-TIME PNL -->
+        <div class="term-panel" id="widget-panel-wallet">
+          <div class="term-panel-header">
+            <div class="term-panel-title"><span class="term-dot" style="background:#10b981; box-shadow:0 0 8px #10b981;"></span> WALLET // ALL-TIME PNL</div>
+            <div class="term-panel-actions">
+              <span class="term-live-tag">LIVE</span>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('wallet')" title="위젯 숨기기">✕</button>
             </div>
-            <span style="font-size: 12px; color: var(--text-muted);">15초 주기 시세 감시</span>
+          </div>
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px;">
+            <div>
+              <div style="font-size: 10.5px; color: #64748b; font-family: var(--font-mono);">총 누적 손익 (실현 + 평가)</div>
+              <div class="term-big-pnl profit-positive" id="val-pnl-usd">+$0.00</div>
+              <div style="font-size: 12px; font-family: var(--font-mono); color: #94a3b8; margin-top: 2px;">
+                <span id="val-pnl-krw">₩0원</span> · <span id="val-total-return" class="profit-positive" style="font-weight: 800;">+0.00%</span>
+              </div>
+            </div>
+            <div id="cmd-equity-sparkline" style="width: 110px; height: 48px; flex-shrink: 0;"></div>
+          </div>
+          <div id="val-pnl-breakdown" style="font-size: 11px; color: #67e8f9; font-family: var(--font-mono); margin-top: 6px;">실현 +$0.00 · 평가 +$0.00</div>
+          <div class="term-stat-grid-2">
+            <div class="term-mini-box">
+              <div class="term-mini-label">총 평가 자산 (TOTAL)</div>
+              <div class="term-mini-val" id="val-total-asset-krw">₩20,000,000</div>
+              <div style="font-size: 10.5px; color: #64748b; font-family: var(--font-mono);" id="val-total-asset-usd">$14,814.81</div>
+            </div>
+            <div class="term-mini-box">
+              <div class="term-mini-label">가용 현금 (CASH)</div>
+              <div class="term-mini-val" id="val-cash-krw">₩20,000,000</div>
+              <div style="font-size: 10.5px; color: #64748b; font-family: var(--font-mono);" id="val-cash-usd">$14,814.81</div>
+            </div>
+            <div class="term-mini-box">
+              <div class="term-mini-label">보유 주식 (HOLDINGS)</div>
+              <div class="term-mini-val" id="val-stock-krw">₩0</div>
+              <div style="font-size: 10.5px; color: #64748b; font-family: var(--font-mono);"><span id="val-stock-usd">$0.00</span> · <span id="val-stock-count">0개 종목</span></div>
+            </div>
+            <div class="term-mini-box">
+              <div class="term-mini-label">방어 룰 (RISK SHIELD)</div>
+              <div class="term-mini-val" style="font-size: 11.5px; color: #34d399;">본절 +4.5%→+0.5%</div>
+              <div style="font-size: 10.5px; color: #fca5a5; font-family: var(--font-mono);">손절 -6.5% · 상한없음</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: MACRO MARKET REGIME -->
+        <div class="term-panel" id="widget-panel-macro">
+          <div class="term-panel-header">
+            <div class="term-panel-title"><span class="term-dot" style="background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span> MACRO REGIME // VIX · QQQ</div>
+            <div class="term-panel-actions">
+              <span id="macro-regime-badge" class="badge" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 10.5px; padding: 2px 8px;">중립 · 선별 모드</span>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('macro')" title="위젯 숨기기">✕</button>
+            </div>
+          </div>
+          <div id="macro-regime-summary" style="font-size: 12px; color: #cbd5e1; margin-bottom: 10px; line-height: 1.45;">
+            거시경제 지표(VIX·QQQ·SPY·미10년물)를 10분 주기로 실시간 동기화 중입니다.
+          </div>
+          <div class="term-stat-grid-2">
+            <div class="term-mini-box">
+              <div class="term-mini-label">VIX 공포지수</div>
+              <div class="term-mini-val" id="macro-vix-val" style="color: #fbbf24; font-size: 17px;">18.00</div>
+            </div>
+            <div class="term-mini-box">
+              <div class="term-mini-label">나스닥 100 (QQQ)</div>
+              <div class="term-mini-val" id="macro-qqq-val" style="color: #34d399; font-size: 17px;">+0.00%</div>
+            </div>
+            <div class="term-mini-box">
+              <div class="term-mini-label">S&P 500 (SPY)</div>
+              <div class="term-mini-val" id="macro-spy-val" style="color: #34d399; font-size: 15px;">+0.00%</div>
+            </div>
+            <div class="term-mini-box">
+              <div class="term-mini-label">미 10년물 국채 (US10Y)</div>
+              <div class="term-mini-val" id="macro-us10y-val" style="color: #a5b4fc; font-size: 15px;">4.20%</div>
+            </div>
+          </div>
+          <div style="margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.24); display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 11.5px;">
+            <span style="color: #94a3b8;">AI 동적 포지션 비중 배수</span>
+            <strong id="macro-size-val" style="color: #67e8f9; font-size: 14px;">90%</strong>
+          </div>
+        </div>
+
+        <!-- PANEL 3: LIVE AI SIGNALS FEED -->
+        <div class="term-panel" id="widget-panel-aisignals">
+          <div class="term-panel-header">
+            <div class="term-panel-title"><span class="term-dot" style="background:#a78bfa; box-shadow:0 0 8px #a78bfa;"></span> LIVE AI SIGNALS // 5-TEAM</div>
+            <div class="term-panel-actions">
+              <button class="term-link-btn" onclick="switchMainTab('logs')">전체 ➔</button>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('aisignals')" title="위젯 숨기기">✕</button>
+            </div>
+          </div>
+          <div id="cmd-ai-signals-list" style="overflow-y: auto; max-height: 245px; padding-right: 2px;">
+            <div style="color: #64748b; font-size: 12px; text-align: center; padding: 24px 0;">최신 AI 종목 감지 로그 불러오는 중...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 2: 2-COLUMN CORE TRADING FLOOR (ACTIVE POSITIONS + LIVE TRADES) -->
+      <div class="cmd-grid-2" id="cmd-row-2">
+        <!-- LEFT: ACTIVE POSITIONS -->
+        <div class="term-panel" id="widget-panel-positions">
+          <div class="term-panel-header">
+            <div class="term-panel-title">
+              <span class="term-dot" style="background:#10b981; box-shadow:0 0 8px #10b981;"></span>
+              ACTIVE POSITIONS // LIVE MONITOR
+              <span id="badge-holding-count" class="badge" style="background: rgba(99,102,241,0.25); color: #a5b4fc; font-size: 10.5px; padding: 1px 7px;">0</span>
+            </div>
+            <div class="term-panel-actions">
+              <button class="term-link-btn" onclick="switchMainTab('balance')">상세 잔고 ➔</button>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('positions')" title="위젯 숨기기">✕</button>
+            </div>
           </div>
           <div class="table-container">
             <table>
@@ -2208,46 +2612,95 @@
               </tbody>
             </table>
           </div>
-          <div id="positions-empty" class="empty-state">
+          <div id="positions-empty" class="empty-state" style="padding: 28px 16px;">
             <div class="empty-state-icon">💤</div>
-            <p style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">현재 보유 중인 종목이 없습니다.</p>
-            <p style="font-size: 12px;">AI Signal Worker가 미국 시총 50위 종목 중 호재를 감지하면 자동으로 매수됩니다.</p>
+            <p style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">현재 보유 중인 종목이 없습니다.</p>
+            <p style="font-size: 11.5px;">22:30~06:00 KST 장중 S급 호재 + 5팀 위원회 승인 시 자동 매수됩니다.</p>
           </div>
         </div>
 
-        <!-- RIGHT: TRADE LOGS / ACTIVITY FEED -->
-        <div class="section-card">
-          <div class="section-header">
-            <div class="section-title">
-              <span>📜 체결 히스토리 (TRADE LOGS)</span>
+        <!-- RIGHT: LIVE TRADES / EXECUTION FEED -->
+        <div class="term-panel" id="widget-panel-trades">
+          <div class="term-panel-header">
+            <div class="term-panel-title"><span class="term-dot" style="background:#f59e0b; box-shadow:0 0 8px #f59e0b;"></span> LIVE TRADES // EXECUTION FEED</div>
+            <div class="term-panel-actions">
+              <span style="font-size: 10.5px; color: #64748b; font-family: var(--font-mono);" id="last-updated-time">동기화 중...</span>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('trades')" title="위젯 숨기기">✕</button>
             </div>
-            <span style="font-size: 11px; color: var(--text-muted);" id="last-updated-time">동기화 중...</span>
           </div>
-          <div class="logs-container" id="logs-container">
+          <div class="logs-container" id="logs-container" style="max-height: 330px;">
             <!-- DYNAMIC LOGS -->
           </div>
-          <div id="logs-empty" class="empty-state">
+          <div id="logs-empty" class="empty-state" style="padding: 28px 16px;">
             <div class="empty-state-icon">⏳</div>
-            <p style="font-size: 13px;">체결된 거래 내역이 없습니다.</p>
+            <p style="font-size: 12.5px;">체결된 거래 내역이 없습니다.</p>
           </div>
         </div>
       </div>
 
-      <!-- BOTTOM: TICKER-BY-TICKER TRADE JOURNEY -->
-      <div class="section-card" style="margin-top: 24px;">
-        <div class="section-header">
-          <div class="section-title">
-            <span>📊 종목별 매매 히스토리 & 타임라인 (TICKER TRADE JOURNEY)</span>
-            <span id="badge-ticker-journey-count" class="badge" style="background: rgba(6,182,212,0.2); color: #67e8f9; font-size: 11px;">0개 종목</span>
+      <!-- ROW 3: 3-COLUMN INTELLIGENCE & LEDGER STRIP (DAILY EQUITY / EARNINGS / HOURLY BRIEFING) -->
+      <div class="cmd-grid-3" id="cmd-row-3">
+        <!-- PANEL 4: DAILY EQUITY LEDGER -->
+        <div class="term-panel" id="widget-panel-daily">
+          <div class="term-panel-header">
+            <div class="term-panel-title"><span class="term-dot" style="background:#38bdf8;"></span> DAILY EQUITY // 일별 자산·손익</div>
+            <div class="term-panel-actions">
+              <button class="term-link-btn" onclick="switchMainTab('diary')">전체 장부 ➔</button>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('daily')" title="위젯 숨기기">✕</button>
+            </div>
           </div>
-          <span style="font-size: 12px; color: var(--text-muted);">종목별 매수 시점 → 매도 시점(수익률) 누적 타임라인</span>
+          <div id="cmd-daily-mini-list" style="overflow-y: auto; max-height: 220px;">
+            <div style="color: #64748b; font-size: 12px; text-align: center; padding: 20px 0;">일별 기록 로딩 중...</div>
+          </div>
+        </div>
+
+        <!-- PANEL 5: EARNINGS RADAR -->
+        <div class="term-panel" id="widget-panel-earnings">
+          <div class="term-panel-header">
+            <div class="term-panel-title"><span class="term-dot" style="background:#fbbf24;"></span> EARNINGS RADAR // 공식 실적</div>
+            <div class="term-panel-actions">
+              <button class="term-link-btn" onclick="switchMainTab('earnings')">실적 전체 ➔</button>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('earnings')" title="위젯 숨기기">✕</button>
+            </div>
+          </div>
+          <div id="cmd-earnings-mini-list" style="overflow-y: auto; max-height: 220px;">
+            <div style="color: #64748b; font-size: 12px; text-align: center; padding: 20px 0;">Yahoo Finance 공식 실적 로딩 중...</div>
+          </div>
+        </div>
+
+        <!-- PANEL 6: HOURLY AI BRIEFING -->
+        <div class="term-panel" id="widget-panel-briefing">
+          <div class="term-panel-header">
+            <div class="term-panel-title"><span class="term-dot" style="background:#60a5fa;"></span> HOURLY BRIEFING // AI 시황</div>
+            <div class="term-panel-actions">
+              <button class="term-link-btn" onclick="switchMainTab('briefing')">브리핑 전체 ➔</button>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('briefing')" title="위젯 숨기기">✕</button>
+            </div>
+          </div>
+          <div id="cmd-briefing-mini-box" style="overflow-y: auto; max-height: 220px;">
+            <div style="color: #64748b; font-size: 12px; text-align: center; padding: 20px 0;">최신 1시간 단위 AI 브리핑 로딩 중...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 4: OPTIONAL TICKER TRADE JOURNEY -->
+      <div class="term-panel" id="widget-panel-journey" style="margin-bottom: 14px;">
+        <div class="term-panel-header">
+          <div class="term-panel-title">
+            <span class="term-dot" style="background:#06b6d4;"></span>
+            TICKER TRADE JOURNEY // 종목별 매매 타임라인
+            <span id="badge-ticker-journey-count" class="badge" style="background: rgba(6,182,212,0.2); color: #67e8f9; font-size: 10.5px; padding: 1px 7px;">0개 종목</span>
+          </div>
+          <div class="term-panel-actions">
+            <button class="term-hide-btn" onclick="toggleCmdWidget('journey')" title="위젯 숨기기">✕</button>
+          </div>
         </div>
         <div id="ticker-journey-grid" class="ticker-journey-grid">
           <!-- DYNAMIC TICKER JOURNEY CARDS -->
         </div>
-        <div id="ticker-journey-empty" class="empty-state">
+        <div id="ticker-journey-empty" class="empty-state" style="padding: 20px;">
           <div class="empty-state-icon">📈</div>
-          <p style="font-size: 13px;">체결된 종목별 매매 타임라인이 아직 없습니다.</p>
+          <p style="font-size: 12.5px;">체결된 종목별 매매 타임라인이 아직 없습니다.</p>
         </div>
       </div>
     </div>
@@ -4433,19 +4886,236 @@
         }
         if (us10yEl) us10yEl.textContent = `${Number(m.us10y || 4.2).toFixed(2)}%`;
         if (sizeEl) sizeEl.textContent = `${Math.round(Number(m.size_multiplier || 0.9) * 100)}%`;
+
+        const tickerEl = document.getElementById('live-feed-ticker-text');
+        if (tickerEl) {
+          tickerEl.textContent = `[${m.label_ko || '중립'}] VIX ${vix.toFixed(2)} · QQQ ${qqq >= 0 ? '+' : ''}${qqq.toFixed(2)}% · SPY ${spy >= 0 ? '+' : ''}${spy.toFixed(2)}% · US10Y ${Number(m.us10y || 4.2).toFixed(2)}% · AI비중 ${Math.round(Number(m.size_multiplier || 0.9) * 100)}% · 본절방패(+4.5%→+0.5%) · 손절(-6.5%)`;
+        }
       } catch (e) {
         // ignore transient errors
       }
     }
 
-    // 초기 로딩: 대시보드, 거시 국면, AI 브리핑, 실시간 분석 로그, 실적 이벤트 즉시 로드
+    // ==========================================
+    // 🎛️ HFT 커맨드센터 위젯 ON/OFF 커스터마이징 & 미니 패널 동기화
+    // ==========================================
+    const CMD_WIDGET_STORAGE_KEY = 'ai_quant_cmd_widgets_v1';
+    const DEFAULT_CMD_WIDGETS = {
+      wallet: true, macro: true, aisignals: true,
+      positions: true, trades: true,
+      daily: true, earnings: true, briefing: true, journey: true
+    };
+    let cmdWidgetState = { ...DEFAULT_CMD_WIDGETS };
+
+    function loadCmdWidgetState() {
+      try {
+        const raw = localStorage.getItem(CMD_WIDGET_STORAGE_KEY);
+        if (raw) {
+          cmdWidgetState = { ...DEFAULT_CMD_WIDGETS, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      applyCmdWidgetVisibility();
+    }
+
+    function saveCmdWidgetState() {
+      try { localStorage.setItem(CMD_WIDGET_STORAGE_KEY, JSON.stringify(cmdWidgetState)); } catch (e) {}
+    }
+
+    function toggleCmdWidget(key) {
+      cmdWidgetState[key] = !cmdWidgetState[key];
+      saveCmdWidgetState();
+      applyCmdWidgetVisibility();
+    }
+
+    function applyWidgetPreset(preset) {
+      if (preset === 'CORE') {
+        cmdWidgetState = {
+          wallet: true, macro: true, aisignals: true,
+          positions: true, trades: true,
+          daily: true, earnings: false, briefing: false, journey: false
+        };
+      } else {
+        cmdWidgetState = { ...DEFAULT_CMD_WIDGETS };
+      }
+      saveCmdWidgetState();
+      applyCmdWidgetVisibility();
+    }
+
+    function applyCmdWidgetVisibility() {
+      Object.keys(DEFAULT_CMD_WIDGETS).forEach(k => {
+        const panel = document.getElementById(`widget-panel-${k}`);
+        if (panel) panel.style.display = cmdWidgetState[k] ? 'flex' : 'none';
+        const chip = document.querySelector(`.widget-toggle-chip[data-widget="${k}"]`);
+        if (chip) chip.classList.toggle('active', !!cmdWidgetState[k]);
+      });
+      const r1 = document.getElementById('cmd-row-1');
+      if (r1) r1.style.display = (cmdWidgetState.wallet || cmdWidgetState.macro || cmdWidgetState.aisignals) ? 'grid' : 'none';
+      const r2 = document.getElementById('cmd-row-2');
+      if (r2) r2.style.display = (cmdWidgetState.positions || cmdWidgetState.trades) ? 'grid' : 'none';
+      const r3 = document.getElementById('cmd-row-3');
+      if (r3) r3.style.display = (cmdWidgetState.daily || cmdWidgetState.earnings || cmdWidgetState.briefing) ? 'grid' : 'none';
+    }
+
+    function updateKstClock() {
+      const el = document.getElementById('term-kst-clock');
+      if (!el) return;
+      const now = new Date();
+      const kst = new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul', hour12: false,
+        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).format(now);
+      el.textContent = `KST ${kst}`;
+    }
+
+    function renderCmdDailyAndSparkline(snapshots) {
+      const listEl = document.getElementById('cmd-daily-mini-list');
+      const sparkEl = document.getElementById('cmd-equity-sparkline');
+      if (listEl) {
+        if (!snapshots || snapshots.length === 0) {
+          listEl.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;padding:20px 0;">일별 스냅샷 대기 중</div>';
+        } else {
+          listEl.innerHTML = snapshots.slice(0, 6).map(s => {
+            const ret = Number(s.totalReturnRate || 0);
+            const totUsd = Number(s.totalPnlUsd || 0);
+            const cls = totUsd >= 0 ? 'profit-positive' : 'profit-negative';
+            return `
+              <div class="term-feed-item" style="border-left-color:${totUsd >= 0 ? '#10b981' : '#f43f5e'};">
+                <div>
+                  <div style="font-family:var(--font-mono);font-weight:700;color:#38bdf8;font-size:11.5px;">${s.date}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${formatKrw(s.totalAssetKrw || 0)} (${s.positionCount || 0}종목)</div>
+                </div>
+                <div style="text-align:right;font-family:var(--font-mono);">
+                  <div class="${cls}" style="font-weight:800;font-size:12px;">${totUsd >= 0 ? '+' : ''}${formatUsd(totUsd)}</div>
+                  <div class="${cls}" style="font-size:10.5px;">${ret >= 0 ? '+' : ''}${ret.toFixed(2)}%</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+      if (sparkEl && snapshots && snapshots.length >= 1) {
+        const pts = [...snapshots].reverse().map(s => Number(s.totalAssetUsd || 14814.81));
+        if (pts.length === 1) pts.push(pts[0]);
+        const minV = Math.min(...pts), maxV = Math.max(...pts);
+        const span = Math.max(1, maxV - minV);
+        const coords = pts.map((v, i) => {
+          const x = (i / (pts.length - 1)) * 106 + 2;
+          const y = 44 - ((v - minV) / span) * 38;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        const up = pts[pts.length - 1] >= pts[0];
+        const stroke = up ? '#10b981' : '#f43f5e';
+        sparkEl.innerHTML = `<svg width="110" height="48" viewBox="0 0 110 48"><polyline fill="none" stroke="${stroke}" stroke-width="2" points="${coords}" /></svg>`;
+      }
+    }
+
+    async function syncCommandCenterMiniPanels() {
+      // 1. 최신 AI 감지 로그 6건
+      try {
+        const res = await fetch('/api/analysis-logs');
+        if (res.ok) {
+          const logs = await res.json();
+          const box = document.getElementById('cmd-ai-signals-list');
+          if (box && Array.isArray(logs)) {
+            if (logs.length === 0) {
+              box.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;padding:20px 0;">당일 감지 로그 없음</div>';
+            } else {
+              box.innerHTML = logs.slice(0, 6).map(l => {
+                const act = (l.action || 'HOLD').toUpperCase();
+                const cls = act === 'BUY' ? 'buy' : (act === 'SELL' ? 'sell' : 'hold');
+                const badgeColor = act === 'BUY' ? '#34d399' : (act === 'SELL' ? '#fb7185' : '#fbbf24');
+                const pct = Number(l.pct_change || 0);
+                return `
+                  <div class="term-feed-item ${cls}">
+                    <div style="min-width:0;flex:1;">
+                      <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11.5px;">
+                        <strong style="color:${badgeColor};">${act}</strong>
+                        <span style="color:#fff;font-weight:700;">${l.ticker}</span>
+                        <span style="color:${pct >= 0 ? '#34d399' : '#fb7185'};">${pct >= 0 ? '+' : ''}${pct}%</span>
+                        <span style="color:#64748b;font-size:10.5px;margin-left:auto;">${l.time || ''}</span>
+                      </div>
+                      <div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${l.headline || ''}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 2. 최신 공식 실적 발표 5건
+      try {
+        const res = await fetch('/api/earnings?filter=ALL');
+        if (res.ok) {
+          const items = await res.json();
+          const box = document.getElementById('cmd-earnings-mini-list');
+          if (box && Array.isArray(items)) {
+            if (items.length === 0) {
+              box.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;padding:20px 0;">공식 실적 동기화 대기 중</div>';
+            } else {
+              box.innerHTML = items.slice(0, 5).map(e => {
+                const pct = Number(e.stockImpactPct || 0);
+                const cls = pct >= 0 ? 'profit-positive' : 'profit-negative';
+                return `
+                  <div class="term-feed-item" style="border-left-color:${pct >= 0 ? '#fbbf24' : '#f43f5e'};">
+                    <div style="min-width:0;flex:1;">
+                      <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11.5px;">
+                        <strong style="color:#fff;">${e.ticker}</strong>
+                        <span style="color:#94a3b8;font-size:10.5px;">${e.date || ''}</span>
+                        <span class="${cls}" style="margin-left:auto;font-weight:700;">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</span>
+                      </div>
+                      <div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${e.epsSummary || e.headline || ''}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 3. 최신 1시간 단위 AI 브리핑
+      try {
+        const res = await fetch('/api/briefings');
+        if (res.ok) {
+          const list = await res.json();
+          const box = document.getElementById('cmd-briefing-mini-box');
+          if (box && Array.isArray(list) && list.length > 0) {
+            const b = list[0];
+            box.innerHTML = `
+              <div style="font-family:var(--font-mono);font-size:11px;color:#38bdf8;margin-bottom:5px;">[${b.date || ''} ${b.time || ''}] ${b.marketSentiment || 'AI BRIEFING'}</div>
+              <div style="font-size:12.5px;font-weight:700;color:#f8fafc;margin-bottom:6px;line-height:1.4;">${b.title || b.headline || '최신 시장 브리핑'}</div>
+              <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">${(b.summary || b.content || '').slice(0, 220)}</div>
+            `;
+          } else if (box) {
+            box.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;padding:20px 0;">최신 브리핑 대기 중</div>';
+          }
+        }
+      } catch (e) {}
+    }
+
+    // renderDailySnapshotTable 호출 시 커맨드센터 미니 일별 장부 및 스파크라인도 함께 동기화
+    const _origRenderDailySnapshotTable = renderDailySnapshotTable;
+    renderDailySnapshotTable = function(snapshots) {
+      _origRenderDailySnapshotTable(snapshots);
+      try { renderCmdDailyAndSparkline(snapshots); } catch (e) {}
+    };
+
+    // 초기 로딩: 위젯 설정, 시계, 대시보드, 거시 국면, 미니 패널, 브리핑, 로그, 실적 즉시 로드
+    loadCmdWidgetState();
+    updateKstClock();
+    setInterval(updateKstClock, 1000);
+
     fetchDashboard();
     fetchMacroRegime();
+    syncCommandCenterMiniPanels();
     fetchBriefings();
     loadAnalysisLogs();
     fetchEarnings('ALL');
 
     setInterval(fetchMacroRegime, 30000);
+    setInterval(syncCommandCenterMiniPanels, 15000);
 
     // 3초마다 실시간 대시보드 및 현재 활성 탭 자동 동기화
     setInterval(() => {
