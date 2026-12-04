@@ -30,6 +30,7 @@ public class EarningsService {
 
     private final ObjectMapper objectMapper;
     private final List<EarningsEventDto> earningsEvents = new CopyOnWriteArrayList<>();
+    private final List<UpcomingEarningsDto> dynamicUpcomingEarnings = new CopyOnWriteArrayList<>();
 
     @Autowired(required = false)
     private RedissonClient redissonClient;
@@ -37,8 +38,19 @@ public class EarningsService {
     private static final String EARNINGS_STORAGE_FILE = "storage/earnings_events.json";
     private static final String EARNINGS_LEGACY_FILE = "earnings_events.json";
     private static final String REDIS_KEY = "earnings:persisted_events";
+    private static final String REDIS_UPCOMING_KEY = "earnings:upcoming_events";
+    private static final String MIN_EARNINGS_DATE = "2026-07-01"; // 2026년 3분기 이후 실적만 노출
     private static final ZoneId KST_ZONE = ZoneId.of("Asia/Seoul");
     private static final Pattern KOREAN_PATTERN = Pattern.compile("[가-힣]");
+
+    // S&P 500 시총 상위 50위 + 나스닥 100 시총 상위 10위 통합 유니버스 (50종목)
+    private static final Set<String> SP50_NASDAQ10_UNIVERSE = Set.of(
+            "AAPL", "NVDA", "MSFT", "AMZN", "GOOGL", "META", "BRK-B", "AVGO", "TSLA", "LLY",
+            "WMT", "JPM", "V", "UNH", "XOM", "ORCL", "MA", "COST", "HD", "PG",
+            "JNJ", "NFLX", "ABBV", "BAC", "CRM", "CVX", "KO", "MRK", "AMD", "PEP",
+            "TMO", "LIN", "ACN", "MCD", "CSCO", "ADBE", "WFC", "ABT", "GE", "PM",
+            "IBM", "QCOM", "TXN", "INTU", "CAT", "NOW", "ISRG", "AMAT", "MS", "GS"
+    );
 
     private static final Map<String, String> KOREAN_NAMES = Map.ofEntries(
             Map.entry("AAPL", "애플 (Apple)"),
@@ -112,6 +124,13 @@ public class EarningsService {
                 continue;
             }
             String tk = e.getTicker().toUpperCase();
+            if (!SP50_NASDAQ10_UNIVERSE.contains(tk)) {
+                continue;
+            }
+            String dStr = e.getDate() != null ? e.getDate().trim() : "";
+            if (dStr.length() >= 10 && dStr.compareTo(MIN_EARNINGS_DATE) < 0) {
+                continue; // 2026년 3분기(2026-07-01) 이전 과거 실적 제외
+            }
             if (seenTickers.contains(tk)) {
                 continue;
             }
@@ -304,166 +323,61 @@ public class EarningsService {
     }
 
     /**
-     * ⏰ 향후 예정된 미국 시총 Top 100 기업 실적 발표 리스트 (이미 발표 완료된 기업은 자동 제외 & D-Day 실시간 계산)
+     * ⏰ 향후 예정된 S&P 50 + 나스닥 10 기업 실적 발표 리스트 (Yahoo Finance 실시간 동기화 + D-Day 계산)
      */
+    public synchronized void updateUpcomingEarnings(List<UpcomingEarningsDto> list) {
+        if (list == null) return;
+        List<UpcomingEarningsDto> filtered = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (UpcomingEarningsDto item : list) {
+            if (item == null || item.getTicker() == null) continue;
+            String tk = item.getTicker().toUpperCase();
+            if (!SP50_NASDAQ10_UNIVERSE.contains(tk) || seen.contains(tk)) continue;
+            if (KOREAN_NAMES.containsKey(tk)) {
+                item.setStockName(KOREAN_NAMES.get(tk));
+            }
+            filtered.add(item);
+            seen.add(tk);
+        }
+        dynamicUpcomingEarnings.clear();
+        dynamicUpcomingEarnings.addAll(filtered);
+        if (redissonClient != null) {
+            try {
+                RBucket<String> bucket = redissonClient.getBucket(REDIS_UPCOMING_KEY);
+                bucket.set(objectMapper.writeValueAsString(filtered));
+            } catch (Exception ignored) {}
+        }
+        log.info(">> ⏰ [실적 발표 예정 동기화 완료] S&P50·나스닥10 향후 발표 예정 {}건 업데이트", filtered.size());
+    }
+
     public List<UpcomingEarningsDto> getUpcomingEarnings() {
         LocalDate todayKst = LocalDate.now(KST_ZONE);
-        Set<String> announcedTickers = new HashSet<>();
-        for (EarningsEventDto e : earningsEvents) {
-            if (e.getTicker() != null) {
-                announcedTickers.add(e.getTicker().toUpperCase());
-            }
+
+        if (dynamicUpcomingEarnings.isEmpty() && redissonClient != null) {
+            try {
+                RBucket<String> bucket = redissonClient.getBucket(REDIS_UPCOMING_KEY);
+                if (bucket.isExists()) {
+                    String json = bucket.get();
+                    if (json != null && !json.isBlank()) {
+                        List<UpcomingEarningsDto> restored = objectMapper.readValue(json, new TypeReference<List<UpcomingEarningsDto>>() {});
+                        if (restored != null) dynamicUpcomingEarnings.addAll(restored);
+                    }
+                }
+            } catch (Exception ignored) {}
         }
 
-        List<UpcomingEarningsDto> candidates = new ArrayList<>();
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("QCOM")
-                .stockName("퀄컴 (Qualcomm)")
-                .expectedDate("2026-11-05")
-                .expectedTimeKst("06:00 KST (장 마감 후)")
-                .quarter("2026년 3분기 (FY26 Q4)")
-                .marketTiming("장 마감 후 (AMC)")
-                .epsConsensus("$2.56 (전년비 +26.7%)")
-                .revenueConsensus("$99.1억 달러 (전년비 +14.3%)")
-                .keyWatchPoints("스냅드래곤 8 엘리트 온디바이스 AI 스마트폰 칩 출하량 및 차량용(오토모티브) 반도체 수주 잔고")
-                .impliedVolatility("±6.4%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("GILD")
-                .stockName("길리어드 사이언스 (Gilead)")
-                .expectedDate("2026-11-06")
-                .expectedTimeKst("06:05 KST (장 마감 후)")
-                .quarter("2026년 3분기 (Q3)")
-                .marketTiming("장 마감 후 (AMC)")
-                .epsConsensus("$1.55 (전년비 +8.4%)")
-                .revenueConsensus("$70.1억 달러 (전년비 +4.2%)")
-                .keyWatchPoints("HIV 치료제 빅타비(Biktarvy) 점유율 확대 및 항암제 트로델비(Trodelvy) 매출 성장률")
-                .impliedVolatility("±4.5%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("DIS")
-                .stockName("월트 디즈니 (Disney)")
-                .expectedDate("2026-11-12")
-                .expectedTimeKst("20:30 KST (장 시작 전)")
-                .quarter("2026년 3분기 (FY26 Q4)")
-                .marketTiming("장 시작 전 (BMO)")
-                .epsConsensus("$1.10 (전년비 +34.1%)")
-                .revenueConsensus("$224.5억 달러 (전년비 +5.7%)")
-                .keyWatchPoints("디즈니+ 스트리밍 사업부 흑자 폭 확대 여부 및 테마파크·크루즈 부문 영업이익 회복세")
-                .impliedVolatility("±6.1%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("CSCO")
-                .stockName("시스코 (Cisco)")
-                .expectedDate("2026-11-13")
-                .expectedTimeKst("06:05 KST (장 마감 후)")
-                .quarter("2026년 3분기 (FY27 Q1)")
-                .marketTiming("장 마감 후 (AMC)")
-                .epsConsensus("$0.87 (컨센서스 부합)")
-                .revenueConsensus("$137.7억 달러 (스플렁크 인수 합산)")
-                .keyWatchPoints("AI 데이터센터용 초고속 이더넷 스위치 신규 수주 규모 및 스플렁크(Splunk) 보안 소프트웨어 시너지")
-                .impliedVolatility("±5.2%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("AMAT")
-                .stockName("어플라이드 머티어리얼즈 (AMAT)")
-                .expectedDate("2026-11-14")
-                .expectedTimeKst("06:00 KST (장 마감 후)")
-                .quarter("2026년 3분기 (FY26 Q4)")
-                .marketTiming("장 마감 후 (AMC)")
-                .epsConsensus("$2.19 (전년비 +3.3%)")
-                .revenueConsensus("$69.6억 달러 (전년비 +3.6%)")
-                .keyWatchPoints("HBM 패키징 장비 및 GAA(게이트올어라운드) 선단 공정 증착 장비 매출 가이던스")
-                .impliedVolatility("±5.8%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("WMT")
-                .stockName("월마트 (Walmart)")
-                .expectedDate("2026-11-19")
-                .expectedTimeKst("21:00 KST (장 시작 전)")
-                .quarter("2026년 3분기 (FY27 Q3)")
-                .marketTiming("장 시작 전 (BMO)")
-                .epsConsensus("$0.53 (전년비 +3.9%)")
-                .revenueConsensus("$1,676억 달러 (전년비 +4.2%)")
-                .keyWatchPoints("미국 이커머스 매출 20%대 고성장 지속 여부 및 월마트 커넥트(광고 사업) 고마진 수익 기여도")
-                .impliedVolatility("±4.3%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("NVDA")
-                .stockName("엔비디아 (NVIDIA)")
-                .expectedDate("2026-11-20")
-                .expectedTimeKst("06:20 KST (장 마감 후)")
-                .quarter("2026년 3분기 (FY27 Q3)")
-                .marketTiming("장 마감 후 (AMC)")
-                .epsConsensus("$0.75 (전년비 +87.5%)")
-                .revenueConsensus("$331억 달러 (전년비 +82.8%)")
-                .keyWatchPoints("블랙웰(Blackwell) AI 칩 대량 양산 매출 인식 규모 및 차기 분기 데이터센터 매출 가이던스($370억+ 여부)")
-                .impliedVolatility("±9.4%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("PANW")
-                .stockName("팔로알토 네트웍스 (Palo Alto)")
-                .expectedDate("2026-11-21")
-                .expectedTimeKst("06:05 KST (장 마감 후)")
-                .quarter("2026년 3분기 (FY27 Q1)")
-                .marketTiming("장 마감 후 (AMC)")
-                .epsConsensus("$1.48 (전년비 +7.2%)")
-                .revenueConsensus("$21.2억 달러 (전년비 +13.0%)")
-                .keyWatchPoints("차세대 AI 보안 플랫폼화(Platformization) 대형 고객 전환 건수 및 잔여수행의무(RPO) 성장률")
-                .impliedVolatility("±7.6%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("CRM")
-                .stockName("세일즈포스 (Salesforce)")
-                .expectedDate("2026-12-03")
-                .expectedTimeKst("06:00 KST (장 마감 후)")
-                .quarter("2026년 3분기 (FY27 Q3)")
-                .marketTiming("장 마감 후 (AMC)")
-                .epsConsensus("$2.44 (전년비 +15.6%)")
-                .revenueConsensus("$93.5억 달러 (전년비 +7.2%)")
-                .keyWatchPoints("자율형 AI 에이전트 '에이전트포스(Agentforce)' 기업 유료 도입 계약 건수 및 영업이익률 개선 폭")
-                .impliedVolatility("±6.9%")
-                .build());
-
-        candidates.add(UpcomingEarningsDto.builder()
-                .ticker("AVGO")
-                .stockName("브로드컴 (Broadcom)")
-                .expectedDate("2026-12-11")
-                .expectedTimeKst("06:15 KST (장 마감 후)")
-                .quarter("2026년 4분기 (FY26 Q4)")
-                .marketTiming("장 마감 후 (AMC)")
-                .epsConsensus("$1.39 (전년비 +25.2%)")
-                .revenueConsensus("$140.6억 달러 (전년비 +51.2%)")
-                .keyWatchPoints("구글·메타·바이트댄스향 맞춤형 AI 가속기(ASIC XPU) 매출 비중 및 VMware 통합 마진율")
-                .impliedVolatility("±7.8%")
-                .build());
-
         List<UpcomingEarningsDto> result = new ArrayList<>();
-        for (UpcomingEarningsDto item : candidates) {
-            if (announcedTickers.contains(item.getTicker().toUpperCase())) {
-                continue; // 이미 실적 발표가 완료되어 리포트에 등록된 기업은 예정 목록에서 자동 제외
-            }
+        for (UpcomingEarningsDto item : dynamicUpcomingEarnings) {
+            if (item == null || item.getTicker() == null) continue;
+            if (!SP50_NASDAQ10_UNIVERSE.contains(item.getTicker().toUpperCase())) continue;
             try {
                 LocalDate expDate = LocalDate.parse(item.getExpectedDate());
                 long diff = ChronoUnit.DAYS.between(todayKst, expDate);
-                if (diff < 0) {
-                    continue; // 이미 날짜가 지난 일정은 제외
-                }
+                if (diff < 0) continue; // 이미 지난 일정 제외
                 item.setDDayNumber((int) diff);
                 item.setDDay(diff == 0 ? "D-Day" : "D-" + diff);
                 result.add(item);
-            } catch (Exception e) {
-                result.add(item);
-            }
+            } catch (Exception ignored) {}
         }
 
         result.sort(Comparator.comparingInt(UpcomingEarningsDto::getDDayNumber));
@@ -471,7 +385,14 @@ public class EarningsService {
     }
 
     public synchronized void addEarningsEvent(EarningsEventDto dto) {
-        if (dto == null) return;
+        if (dto == null || dto.getTicker() == null) return;
+        String tkUpper = dto.getTicker().toUpperCase();
+        if (!SP50_NASDAQ10_UNIVERSE.contains(tkUpper)) {
+            return; // S&P 50 + 나스닥 10 외 종목 제외
+        }
+        if (dto.getDate() != null && dto.getDate().trim().length() >= 10 && dto.getDate().trim().compareTo(MIN_EARNINGS_DATE) < 0) {
+            return; // 2026년 3분기(2026-07-01) 이전 과거 실적 제외
+        }
         if (dto.getId() == null) {
             dto.setId("earn-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 1000));
         }

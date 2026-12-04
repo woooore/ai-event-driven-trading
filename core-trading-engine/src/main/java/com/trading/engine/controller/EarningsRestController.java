@@ -54,4 +54,13 @@ public class EarningsRestController {
         earningsService.addEarningsEvent(dto);
         return ResponseEntity.ok(Map.of("status", "SUCCESS", "message", "실적 이벤트가 등록되었습니다."));
     }
+
+    /**
+     * 향후 실적 발표 예정 리스트 동기화 (Yahoo Finance 워커 -> 코어 엔진)
+     */
+    @PostMapping("/upcoming")
+    public ResponseEntity<Map<String, Object>> updateUpcomingEarnings(@RequestBody List<UpcomingEarningsDto> list) {
+        earningsService.updateUpcomingEarnings(list);
+        return ResponseEntity.ok(Map.of("status", "SUCCESS", "count", list != null ? list.size() : 0));
+    }
 }
