@@ -2398,6 +2398,175 @@
     .term-feed-item.sell { border-left-color: #f43f5e; background: rgba(244, 63, 94, 0.07); }
     .term-feed-item.hold { border-left-color: #f59e0b; }
 
+    /* COSMIC AI RADAR & TOP RANKING HERO ROW (v1204.2) */
+    .cmd-grid-hero {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .cmd-grid-hero { grid-template-columns: 1fr; }
+    }
+
+    .cosmos-stage {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, rgba(30, 27, 75, 0.72) 0%, rgba(5, 8, 17, 0.98) 72%);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+
+    #cosmic-ai-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cosmos-hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .cosmos-action-flash {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.7);
+      color: #ecfdf5;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.4);
+      backdrop-filter: blur(8px);
+    }
+
+    .cosmos-action-flash.sell-flash {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(251, 113, 133, 0.75);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.4);
+    }
+
+    .top-rank-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .top-rank-row:hover {
+      background: rgba(99, 102, 241, 0.14);
+      border-color: rgba(99, 102, 241, 0.45);
+      transform: translateX(2px);
+    }
+
+    .top-rank-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+
+    .top-rank-num.rank-1 { background: rgba(250, 204, 21, 0.22); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.5); }
+    .top-rank-num.rank-2 { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .top-rank-num.rank-3 { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+
+    .journey-compact-card {
+      background: rgba(13, 19, 34, 0.9);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .journey-compact-card:hover {
+      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(20, 30, 52, 0.95);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    /* UNIVERSAL QUANT DETAIL MODAL */
+    .quant-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .quant-modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 84vh;
+      background: #0b1120;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .quant-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .quant-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -2443,7 +2612,7 @@
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1204.1</span>
+          <span>🏷️ v1204.2</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2466,6 +2635,8 @@
       <div class="widget-selector-bar">
         <div class="widget-chip-group">
           <span style="font-size: 11.5px; font-weight: 800; color: #a5b4fc; font-family: var(--font-mono); margin-right: 4px;">🎛️ 표시 위젯 선택:</span>
+          <button class="widget-toggle-chip active" data-widget="cosmos" onclick="toggleCmdWidget('cosmos')">🌌 AI 우주레이더</button>
+          <button class="widget-toggle-chip active" data-widget="toprank" onclick="toggleCmdWidget('toprank')">🔥 TOP 매수순위</button>
           <button class="widget-toggle-chip active" data-widget="wallet" onclick="toggleCmdWidget('wallet')">💰 지갑·총손익</button>
           <button class="widget-toggle-chip active" data-widget="macro" onclick="toggleCmdWidget('macro')">🌐 거시국면(VIX·QQQ)</button>
           <button class="widget-toggle-chip active" data-widget="aisignals" onclick="toggleCmdWidget('aisignals')">🔍 AI 최신감지</button>
@@ -2479,6 +2650,60 @@
         <div style="display: flex; gap: 6px;">
           <button class="term-link-btn" onclick="applyWidgetPreset('ALL')">전체 켜기</button>
           <button class="term-link-btn" style="background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.4); color: #6ee7b7;" onclick="applyWidgetPreset('CORE')">핵심만 보기</button>
+        </div>
+      </div>
+
+      <!-- HERO ROW: 🌌 3D COSMIC AI UNIVERSE RADAR + 🔥 TOP BUY PRIORITY RANKING -->
+      <div class="cmd-grid-hero" id="cmd-row-hero">
+        <!-- COSMIC AI UNIVERSE PANEL -->
+        <div class="term-panel" id="widget-panel-cosmos">
+          <div class="term-panel-header">
+            <div class="term-panel-title">
+              <span class="term-dot" style="background:#a78bfa; box-shadow:0 0 10px #a78bfa;"></span>
+              NEURAL UNIVERSE // AI 실시간 탐색 은하
+            </div>
+            <div class="term-panel-actions">
+              <button class="term-link-btn" style="background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7;" onclick="triggerCosmicTradeEffect('BUY', 'NVDA', 10, 142.50)" title="매수 체결 시 우주 쇼크웨이브 이펙트 미리보기">⚡ 체결액션 테스트</button>
+              <span class="term-live-tag">ORBIT LIVE</span>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('cosmos')" title="위젯 숨기기">✕</button>
+            </div>
+          </div>
+          <div class="cosmos-stage">
+            <canvas id="cosmic-ai-canvas"></canvas>
+            <div class="cosmos-hud-overlay">
+              <span id="cosmos-scan-status">● SCANNING TOP 50 US EQUITIES · 3D ORBIT ACTIVE</span>
+              <span style="display: flex; gap: 10px;">
+                <span style="color:#34d399;">● BUY</span>
+                <span style="color:#38bdf8;">◉ 보유중</span>
+                <span style="color:#fbbf24;">● HOLD</span>
+                <span style="color:#fb7185;">● SELL</span>
+              </span>
+            </div>
+            <div id="cosmos-action-flash" class="cosmos-action-flash">
+              <span id="cosmos-action-flash-text">⚡ BUY EXECUTED</span>
+              <span style="font-size: 10.5px; opacity: 0.85;">SHOCKWAVE LOCK-ON</span>
+            </div>
+          </div>
+          <div id="cosmos-orbit-chips" style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
+            <span style="font-size: 11px; color: #64748b; font-family: var(--font-mono);">실시간 AI 궤도 종목 동기화 중...</span>
+          </div>
+        </div>
+
+        <!-- TOP BUY PRIORITY RANKING PANEL -->
+        <div class="term-panel" id="widget-panel-toprank">
+          <div class="term-panel-header">
+            <div class="term-panel-title">
+              <span class="term-dot" style="background:#fde047; box-shadow:0 0 10px #fde047;"></span>
+              TOP BUY PRIORITY // 지금 가장 매수 유력 TOP 8
+            </div>
+            <div class="term-panel-actions">
+              <span style="font-size: 10.5px; color: #94a3b8; font-family: var(--font-mono);">클릭 시 근거 상세</span>
+              <button class="term-hide-btn" onclick="toggleCmdWidget('toprank')" title="위젯 숨기기">✕</button>
+            </div>
+          </div>
+          <div id="cmd-top-rank-list" style="overflow-y: auto; max-height: 365px; padding-right: 2px;">
+            <div style="color: #64748b; font-size: 12px; text-align: center; padding: 36px 0;">AI 매수 우선순위 랭킹 계산 중...</div>
+          </div>
         </div>
       </div>
 
@@ -3520,74 +3745,133 @@
       }
       if (emptyEl) emptyEl.style.display = 'none';
 
+      window._tickerJourneyMap = byTicker;
+      window._tickerJourneyRate = rate;
+
+      // 새로운 체결 발생 감지 시 우주 레이더 쇼크웨이브 액션 자동 발동!
+      if (logs.length > 0) {
+        const latestLog = logs[0];
+        const latestKey = `${latestLog.timestamp || ''}|${latestLog.ticker || ''}|${latestLog.action || ''}|${latestLog.quantity || 0}`;
+        if (window._lastSeenTradeKey && window._lastSeenTradeKey !== latestKey) {
+          try {
+            triggerCosmicTradeEffect(latestLog.action || 'BUY', latestLog.ticker || '', latestLog.quantity || 0, latestLog.price || 0);
+          } catch (e) {}
+        }
+        window._lastSeenTradeKey = latestKey;
+      }
+
       container.innerHTML = tickers.map(t => {
         const info = byTicker[t];
         const stockName = info.stockName;
-        // 과거순으로 정렬 (매수 -> 매도 순으로 타임라인 출력)
+        // 과거순 정렬 후 마지막(최신) 거래 1건만 추출
         const sortedLogs = [...info.logs].reverse();
+        const lastLog = sortedLogs.length > 0 ? sortedLogs[sortedLogs.length - 1] : null;
 
+        let buyCount = 0;
+        let sellCount = 0;
         let totalPnl = 0;
         info.logs.forEach(l => {
-          if (l.action === 'SELL' && l.realizedPnl) {
-            totalPnl += l.realizedPnl;
+          if (l.action === 'BUY') buyCount++;
+          else if (l.action === 'SELL') {
+            sellCount++;
+            if (l.realizedPnl) totalPnl += l.realizedPnl;
           }
         });
 
         const isHolding = !!info.activePosition;
         const statusBadge = isHolding
-          ? `<span class="badge" style="background: rgba(16,185,129,0.18); color: #34d399; font-size: 11px;">📌 보유 중 (${info.activePosition.quantity}주 @ ${formatUsd(info.activePosition.buyPrice)})</span>`
+          ? `<span class="badge" style="background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); font-size: 11px;">📌 보유 중 (${info.activePosition.quantity}주 @ ${formatUsd(info.activePosition.buyPrice)})</span>`
           : `<span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-muted); font-size: 11px;">✅ 매매 청산 완료</span>`;
 
-        const stepsHtml = sortedLogs.map(l => {
-          const isBuy = l.action === 'BUY';
-          const isProfit = (l.realizedPnl || 0) >= 0;
-          const dotClass = isBuy ? 'dot-buy' : (isProfit ? 'dot-sell-profit' : 'dot-sell-loss');
-          const actionText = l.actionLabel || (isBuy ? '매수 체결' : '매도 체결');
-          const timeText = formatTimeKst(l.timestamp);
+        let lastStepHtml = '<div style="font-size: 11.5px; color: var(--text-muted);">기록된 매매 이벤트 없음</div>';
+        if (lastLog) {
+          const isBuy = lastLog.action === 'BUY';
+          const isProfit = (lastLog.realizedPnl || 0) >= 0;
+          const actionText = lastLog.actionLabel || (isBuy ? '매수 체결' : '매도 체결');
+          const timeText = formatTimeKst(lastLog.timestamp);
           const pnlText = !isBuy
-            ? `<span class="${isProfit ? 'profit-positive' : 'profit-negative'}" style="margin-left: 6px;">[${formatPct(l.profitRate)} / ${formatUsd(l.realizedPnl)}]</span>`
+            ? `<span class="${isProfit ? 'profit-positive' : 'profit-negative'}" style="margin-left: 6px; font-weight: 700;">[${formatPct(lastLog.profitRate)} / ${formatUsd(lastLog.realizedPnl)}]</span>`
             : '';
-
-          return `
-            <div class="journey-event">
-              <div class="journey-dot ${dotClass}"></div>
-              <div class="journey-event-time">${timeText}</div>
-              <div class="journey-event-desc">
-                <span style="color: ${isBuy ? '#34d399' : (isProfit ? '#60a5fa' : '#f87171')};">
-                  ${isBuy ? '🟢' : (isProfit ? '🎯' : '🛡️')} ${actionText}
-                </span>
-                <span>${l.quantity}주 @ ${formatUsd(l.price)}</span>
+          lastStepHtml = `
+            <div style="padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border-left: 3px solid ${isBuy ? '#10b981' : (isProfit ? '#60a5fa' : '#f87171')};">
+              <div style="font-size: 10.5px; color: #64748b; font-family: var(--font-mono); margin-bottom: 3px;">최근 거래 · ${timeText}</div>
+              <div style="font-size: 12px; font-weight: 700; color: #e2e8f0; font-family: var(--font-mono);">
+                <span style="color: ${isBuy ? '#34d399' : (isProfit ? '#60a5fa' : '#f87171')};">${isBuy ? '🟢' : (isProfit ? '🎯' : '🛡️')} ${actionText}</span>
+                <span> ${lastLog.quantity}주 @ ${formatUsd(lastLog.price)}</span>
                 ${pnlText}
               </div>
-              <div class="journey-event-reason">${l.reason || ''}</div>
             </div>
           `;
-        }).join('');
+        }
 
         const pnlSummaryClass = totalPnl >= 0 ? 'profit-positive' : 'profit-negative';
         const pnlSign = totalPnl >= 0 ? '+' : '';
 
         return `
-          <div class="ticker-journey-card">
-            <div class="journey-header">
-              <div class="journey-title">
-                <span class="ticker-badge" style="font-size: 12px;">${t}</span>
-                <span>${stockName}</span>
+          <div class="journey-compact-card" onclick="openTickerJourneyModal('${t}')" title="클릭하여 ${stockName} 전체 매매 상세 내역 보기">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 7px;">
+                <span class="ticker-badge" style="font-size: 11.5px;">${t}</span>
+                <span style="font-size: 14px; font-weight: 800; color: #f8fafc;">${stockName}</span>
               </div>
               ${statusBadge}
             </div>
-            <div class="journey-timeline">
-              ${stepsHtml || '<div style="font-size: 12px; color: var(--text-muted);">기록된 매매 이벤트가 없습니다.</div>'}
+            <div style="display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px;">
+              <span style="padding: 2px 8px; border-radius: 5px; background: rgba(16,185,129,0.14); color: #34d399; font-weight: 700;">매수 ${buyCount}회</span>
+              <span style="padding: 2px 8px; border-radius: 5px; background: rgba(96,165,250,0.14); color: #60a5fa; font-weight: 700;">매도 ${sellCount}회</span>
+              <span style="margin-left: auto; color: #94a3b8;">실현손익 <strong class="${pnlSummaryClass}">${pnlSign}${formatUsd(totalPnl)}</strong></span>
             </div>
-            <div class="journey-summary">
-              <span style="color: var(--text-muted);">종목 누적 실현손익</span>
-              <span class="${pnlSummaryClass}" style="font-weight: 700;">
-                ${pnlSign}${formatUsd(totalPnl)} (${pnlSign}${formatKrw(totalPnl * rate)})
-              </span>
+            ${lastStepHtml}
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #a5b4fc; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 7px;">
+              <span>총 ${sortedLogs.length}건 체결 기록</span>
+              <span style="font-weight: 700;">🔍 상세 매매 내역 보기 ➔</span>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function openTickerJourneyModal(ticker) {
+      const info = (window._tickerJourneyMap || {})[ticker];
+      if (!info) return;
+      const rate = window._tickerJourneyRate || 1350.0;
+      const sortedLogs = [...info.logs].reverse();
+      const buyCnt = sortedLogs.filter(x => x.action === 'BUY').length;
+      const sellCnt = sortedLogs.filter(x => x.action === 'SELL').length;
+      let totalPnl = 0;
+      sortedLogs.forEach(l => { if (l.action === 'SELL' && l.realizedPnl) totalPnl += l.realizedPnl; });
+
+      const titleEl = document.getElementById('quant-modal-title');
+      const subEl = document.getElementById('quant-modal-sub');
+      const bodyEl = document.getElementById('quant-modal-body');
+      const modal = document.getElementById('quant-detail-modal');
+      if (!modal || !bodyEl) return;
+
+      if (titleEl) titleEl.innerHTML = `<span class="ticker-badge" style="margin-right:8px;">${ticker}</span> ${info.stockName} — 전체 매매 상세 이력`;
+      if (subEl) subEl.textContent = `매수 ${buyCnt}회 · 매도 ${sellCnt}회 · ${info.activePosition ? `현재 보유 중 (${info.activePosition.quantity}주 @ ${formatUsd(info.activePosition.buyPrice)})` : '청산 완료'} · 누적 실현손익 ${totalPnl >= 0 ? '+' : ''}${formatUsd(totalPnl)} (${totalPnl >= 0 ? '+' : ''}${formatKrw(totalPnl * rate)})`;
+
+      bodyEl.innerHTML = sortedLogs.map(l => {
+        const isBuy = l.action === 'BUY';
+        const isProfit = (l.realizedPnl || 0) >= 0;
+        const actionText = l.actionLabel || (isBuy ? '매수 체결' : '매도 체결');
+        const timeText = formatTimeKst(l.timestamp);
+        const pnlText = !isBuy
+          ? `<span class="${isProfit ? 'profit-positive' : 'profit-negative'}" style="margin-left: 8px; font-weight: 800;">[${formatPct(l.profitRate)} / ${formatUsd(l.realizedPnl)}]</span>`
+          : '';
+        return `
+          <div style="padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,0.03); border-left: 3px solid ${isBuy ? '#10b981' : (isProfit ? '#60a5fa' : '#f87171')};">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <span style="font-family:var(--font-mono); font-size:13px; font-weight:800; color:${isBuy ? '#34d399' : (isProfit ? '#60a5fa' : '#f87171')};">
+                ${isBuy ? '🟢' : (isProfit ? '🎯' : '🛡️')} ${actionText} · ${l.quantity}주 @ ${formatUsd(l.price)} ${pnlText}
+              </span>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:#94a3b8;">${timeText}</span>
+            </div>
+            <div style="font-size:12px; color:#cbd5e1; line-height:1.55;">${l.reason || 'AI 시그널 자동 체결'}</div>
+          </div>
+        `;
+      }).join('') || '<div style="color:#94a3b8;text-align:center;padding:20px;">상세 매매 내역이 없습니다.</div>';
+
+      modal.style.display = 'flex';
     }
 
     // ==========================================
@@ -4899,8 +5183,9 @@
     // ==========================================
     // 🎛️ HFT 커맨드센터 위젯 ON/OFF 커스터마이징 & 미니 패널 동기화
     // ==========================================
-    const CMD_WIDGET_STORAGE_KEY = 'ai_quant_cmd_widgets_v1';
+    const CMD_WIDGET_STORAGE_KEY = 'ai_quant_cmd_widgets_v2';
     const DEFAULT_CMD_WIDGETS = {
+      cosmos: true, toprank: true,
       wallet: true, macro: true, aisignals: true,
       positions: true, trades: true,
       daily: true, earnings: true, briefing: true, journey: true
@@ -4930,7 +5215,8 @@
     function applyWidgetPreset(preset) {
       if (preset === 'CORE') {
         cmdWidgetState = {
-          wallet: true, macro: true, aisignals: true,
+          cosmos: true, toprank: true,
+          wallet: true, macro: true, aisignals: false,
           positions: true, trades: true,
           daily: true, earnings: false, briefing: false, journey: false
         };
@@ -4948,6 +5234,8 @@
         const chip = document.querySelector(`.widget-toggle-chip[data-widget="${k}"]`);
         if (chip) chip.classList.toggle('active', !!cmdWidgetState[k]);
       });
+      const rHero = document.getElementById('cmd-row-hero');
+      if (rHero) rHero.style.display = (cmdWidgetState.cosmos || cmdWidgetState.toprank) ? 'grid' : 'none';
       const r1 = document.getElementById('cmd-row-1');
       if (r1) r1.style.display = (cmdWidgetState.wallet || cmdWidgetState.macro || cmdWidgetState.aisignals) ? 'grid' : 'none';
       const r2 = document.getElementById('cmd-row-2');
@@ -5041,6 +5329,8 @@
               }).join('');
             }
           }
+          // 🔥 TOP 매수 유력 순위 + 🌌 우주 레이더 궤도 종목 동시 갱신
+          try { renderTopBuyRankingAndCosmicNodes(logs); } catch (e) {}
         }
       } catch (e) {}
 
@@ -5102,10 +5392,327 @@
       try { renderCmdDailyAndSparkline(snapshots); } catch (e) {}
     };
 
-    // 초기 로딩: 위젯 설정, 시계, 대시보드, 거시 국면, 미니 패널, 브리핑, 로그, 실적 즉시 로드
+    // ==========================================
+    // 🌌 3D 회전 우주 은하 AI 레이더 + 🔥 TOP 매수 순위 + 통합 상세 모달
+    // ==========================================
+    window._topRankMap = {};
+    let cosmicNodes = [];
+    let cosmicShockwaves = [];
+    let cosmicSpinBoost = 0;
+    let cosmicTargetTicker = null;
+    let cosmicFlashTimer = null;
+
+    function closeQuantDetailModal() {
+      const m = document.getElementById('quant-detail-modal');
+      if (m) m.style.display = 'none';
+    }
+
+    function openTopRankDetailModal(ticker) {
+      const item = (window._topRankMap || {})[ticker];
+      if (!item) return;
+      const modal = document.getElementById('quant-detail-modal');
+      const titleEl = document.getElementById('quant-modal-title');
+      const subEl = document.getElementById('quant-modal-sub');
+      const bodyEl = document.getElementById('quant-modal-body');
+      if (!modal || !bodyEl) return;
+
+      const dispName = getStockDisplayName(item.ticker, item.stock_name || item.stockName);
+      const act = (item.action || 'HOLD').toUpperCase();
+      const pct = Number(item.pct_change || 0);
+      const badgeColor = act === 'BUY' ? '#34d399' : (act === 'SELL' ? '#fb7185' : '#fbbf24');
+
+      if (titleEl) titleEl.innerHTML = `<span class="ticker-badge" style="margin-right:8px;">${item.ticker}</span> ${dispName} <span style="margin-left:8px;color:${badgeColor};font-family:var(--font-mono);font-size:13px;">[${act} · 우선순위 ${item._rankScore}점]</span>`;
+      if (subEl) subEl.textContent = `현재가 $${Number(item.order_price || 0).toFixed(2)} (${pct >= 0 ? '+' : ''}${pct}%) · 분석시각 ${item.date || ''} ${item.time || ''}`;
+
+      bodyEl.innerHTML = `
+        <div style="display:flex; gap:8px; flex-wrap:wrap; font-family:var(--font-mono); font-size:11.5px;">
+          <span class="strat-pill" style="color:#fde047;">퀀트 점수: ${item.quant_score ?? '-'}점</span>
+          <span class="strat-pill" style="color:#67e8f9;">뉴스 영향도: ${item.news_impact_score ?? '-'}점</span>
+          <span class="strat-pill" style="color:#a5b4fc;">RSI: ${item.rsi != null ? Number(item.rsi).toFixed(1) : 'N/A'}</span>
+          <span class="strat-pill" style="color:#34d399;">자본등급: ${item.equity_tier || 'B-Tier'}</span>
+          <span class="strat-pill" style="color:#fbbf24;">선반영 위험: ${item.priced_in_risk || 'LOW'}</span>
+        </div>
+        <div style="padding:12px 14px; border-radius:10px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28);">
+          <div style="font-size:11px; color:#38bdf8; font-family:var(--font-mono); font-weight:800; margin-bottom:4px;">📰 감지된 핵심 뉴스 헤드라인</div>
+          <div style="font-size:13.5px; font-weight:700; color:#f8fafc; line-height:1.45;">${item.headline || '최신 시장 뉴스'}</div>
+        </div>
+        <div style="padding:14px; border-radius:10px; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.32);">
+          <div style="font-size:11px; color:#a5b4fc; font-family:var(--font-mono); font-weight:800; margin-bottom:6px;">🏛️ AI 5팀 위원회 & 퀀트 종합 판단 근거</div>
+          <div style="font-size:12.5px; color:#e2e8f0; line-height:1.65; white-space:pre-line;">${item.reason || '종합 퀀트 및 뉴스 팩트 분석 완료'}</div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button class="term-link-btn" style="padding:7px 14px; font-size:12px;" onclick="closeQuantDetailModal(); switchMainTab('logs'); selectCompanyChip('${item.ticker}');">🔍 이 종목 전체 AI 로그 보기 ➔</button>
+        </div>
+      `;
+      modal.style.display = 'flex';
+    }
+
+    function renderTopBuyRankingAndCosmicNodes(logs) {
+      if (!Array.isArray(logs)) return;
+      const heldSet = new Set(((window.lastDashboardData && window.lastDashboardData.positions) || []).map(p => (p.ticker || '').toUpperCase()));
+      const latestByTicker = {};
+      logs.forEach(l => {
+        if (!l || !l.ticker) return;
+        const tk = l.ticker.toUpperCase();
+        if (!latestByTicker[tk]) latestByTicker[tk] = l;
+      });
+
+      const ranked = Object.values(latestByTicker).map(l => {
+        const act = (l.action || 'HOLD').toUpperCase();
+        const q = Number(l.quant_score || 55);
+        const n = Number(l.news_impact_score || 50);
+        const eq = (l.equity_tier || '').includes('S-Tier') ? 12 : ((l.equity_tier || '').includes('A-Tier') ? 6 : 0);
+        const actBonus = act === 'BUY' ? 32 : (act === 'SELL' ? -45 : 0);
+        const score = Math.max(0, Math.min(100, Math.round((q * 0.48) + (n * 0.34) + eq + actBonus - 12)));
+        return { ...l, _rankScore: score, _isHeld: heldSet.has(l.ticker.toUpperCase()) };
+      }).sort((a, b) => b._rankScore - a._rankScore);
+
+      window._topRankMap = {};
+      ranked.forEach(item => { window._topRankMap[item.ticker.toUpperCase()] = item; });
+
+      // 1. TOP 8 매수 유력 순위 렌더링
+      const rankEl = document.getElementById('cmd-top-rank-list');
+      if (rankEl) {
+        if (ranked.length === 0) {
+          rankEl.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;padding:32px 0;">AI 분석 데이터 대기 중...</div>';
+        } else {
+          rankEl.innerHTML = ranked.slice(0, 8).map((item, idx) => {
+            const rankNum = idx + 1;
+            const act = (item.action || 'HOLD').toUpperCase();
+            const actColor = act === 'BUY' ? '#34d399' : (act === 'SELL' ? '#fb7185' : '#fbbf24');
+            const pct = Number(item.pct_change || 0);
+            const dispName = getStockDisplayName(item.ticker, item.stock_name || item.stockName).split(' (')[0];
+            return `
+              <div class="top-rank-row" onclick="openTopRankDetailModal('${item.ticker.toUpperCase()}')">
+                <div class="top-rank-num ${rankNum <= 3 ? 'rank-' + rankNum : ''}">#${rankNum}</div>
+                <div style="min-width:0; flex:1;">
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span style="font-family:var(--font-mono); font-weight:800; color:#fff; font-size:13px;">${item.ticker}</span>
+                    <span style="font-size:12px; color:#cbd5e1; font-weight:600;">${dispName}</span>
+                    <span style="font-family:var(--font-mono); font-size:10.5px; font-weight:800; color:${actColor}; padding:1px 6px; border-radius:4px; background:rgba(255,255,255,0.05);">${act}</span>
+                    ${item._isHeld ? '<span style="font-size:10px; color:#38bdf8; font-weight:700;">📌보유중</span>' : ''}
+                  </div>
+                  <div style="font-size:11px; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">
+                    퀀트 ${item.quant_score ?? '-'} · 뉴스 ${item.news_impact_score ?? '-'} · ${item.headline || ''}
+                  </div>
+                </div>
+                <div style="text-align:right; font-family:var(--font-mono); flex-shrink:0;">
+                  <div style="font-size:14px; font-weight:800; color:#fde047;">${item._rankScore}점</div>
+                  <div style="font-size:10.5px; color:${pct >= 0 ? '#34d399' : '#fb7185'};">${pct >= 0 ? '+' : ''}${pct}%</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 2. 우주 레이더 궤도 노드 & 하단 클릭 칩 업데이트
+      const topOrbit = ranked.slice(0, 14);
+      cosmicNodes = topOrbit.map((item, i) => ({
+        ticker: item.ticker.toUpperCase(),
+        action: (item.action || 'HOLD').toUpperCase(),
+        isHeld: item._isHeld,
+        score: item._rankScore,
+        angle: (i / Math.max(1, topOrbit.length)) * Math.PI * 2,
+        radius: 0.42 + (i % 3) * 0.19,
+        tilt: ((i % 5) - 2) * 0.22,
+        speed: 0.003 + (i % 4) * 0.0009
+      }));
+
+      const chipBox = document.getElementById('cosmos-orbit-chips');
+      if (chipBox && topOrbit.length > 0) {
+        chipBox.innerHTML = topOrbit.slice(0, 10).map(item => {
+          const act = (item.action || 'HOLD').toUpperCase();
+          const dotColor = item._isHeld ? '#38bdf8' : (act === 'BUY' ? '#34d399' : (act === 'SELL' ? '#fb7185' : '#fbbf24'));
+          return `<button class="widget-toggle-chip" style="padding:3px 8px; font-size:11px; color:#e2e8f0; border-color:${dotColor}55;" onclick="openTopRankDetailModal('${item.ticker.toUpperCase()}')"><span style="color:${dotColor};">●</span> ${item.ticker} <span style="opacity:0.7;">${item._rankScore}</span></button>`;
+        }).join('');
+      }
+      const statusEl = document.getElementById('cosmos-scan-status');
+      if (statusEl) statusEl.textContent = `● TRACKING ${ranked.length} EQUITIES IN 3D ORBIT · TOP #1 ${ranked[0] ? ranked[0].ticker : '-'}`;
+    }
+
+    function triggerCosmicTradeEffect(action, ticker, qty, price) {
+      const isBuy = (action || 'BUY').toUpperCase() === 'BUY';
+      cosmicSpinBoost = 0.055;
+      cosmicTargetTicker = (ticker || '').toUpperCase();
+      cosmicShockwaves.push({ r: 10, maxR: 260, alpha: 1.0, color: isBuy ? '#10b981' : '#f43f5e' });
+      cosmicShockwaves.push({ r: 2, maxR: 190, alpha: 0.9, color: isBuy ? '#38bdf8' : '#fbbf24' });
+
+      const flashEl = document.getElementById('cosmos-action-flash');
+      const flashText = document.getElementById('cosmos-action-flash-text');
+      if (flashEl && flashText) {
+        flashEl.classList.toggle('sell-flash', !isBuy);
+        flashText.textContent = isBuy
+          ? `⚡ BUY EXECUTED // ${ticker} ${qty}주 @ $${Number(price || 0).toFixed(2)}`
+          : `🚨 SELL EXECUTED // ${ticker} ${qty}주 @ $${Number(price || 0).toFixed(2)}`;
+        flashEl.style.display = 'flex';
+        if (cosmicFlashTimer) clearTimeout(cosmicFlashTimer);
+        cosmicFlashTimer = setTimeout(() => { flashEl.style.display = 'none'; cosmicTargetTicker = null; }, 5000);
+      }
+    }
+
+    function initCosmicUniverseCanvas() {
+      const canvas = document.getElementById('cosmic-ai-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // 320개 3D 은하수 토러스/스파이럴 파티클 생성
+      const stars = Array.from({ length: 320 }, (_, i) => {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = (Math.random() - 0.5) * Math.PI * 0.7;
+        const r = 65 + Math.random() * 145;
+        return {
+          theta, phi, r,
+          size: 0.7 + Math.random() * 1.6,
+          speed: 0.002 + Math.random() * 0.0035,
+          hue: i % 3 === 0 ? '#a5b4fc' : (i % 3 === 1 ? '#38bdf8' : '#e2e8f0')
+        };
+      });
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          canvas.width = rect.width * window.devicePixelRatio;
+          canvas.height = rect.height * window.devicePixelRatio;
+          ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+        }
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      let rotY = 0;
+      function draw() {
+        const w = canvas.width / window.devicePixelRatio;
+        const h = canvas.height / window.devicePixelRatio;
+        if (w <= 0 || h <= 0) { requestAnimationFrame(draw); return; }
+
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h / 2;
+        const scaleR = Math.min(w, h) * 0.44;
+
+        rotY += 0.004 + cosmicSpinBoost;
+        cosmicSpinBoost *= 0.94;
+
+        // 중심 코어 글로우 (AI Neural Core)
+        const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, scaleR * 0.65);
+        grad.addColorStop(0, 'rgba(139, 92, 246, 0.35)');
+        grad.addColorStop(0.45, 'rgba(56, 189, 248, 0.10)');
+        grad.addColorStop(1, 'rgba(5, 8, 17, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, scaleR * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 궤도 가이드 링 3개
+        [0.45, 0.72, 0.98].forEach((ratio, idx) => {
+          ctx.strokeStyle = `rgba(99, 102, 241, ${0.18 - idx * 0.04})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, scaleR * ratio * 1.18, scaleR * ratio * 0.52, -0.18, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // 3D 우주 파티클 회전 렌더링
+        for (const s of stars) {
+          s.theta += s.speed + cosmicSpinBoost * 0.6;
+          const x3 = Math.cos(s.theta) * Math.cos(s.phi) * (s.r / 180) * scaleR * 1.25;
+          const y3 = Math.sin(s.phi) * (s.r / 180) * scaleR * 0.58;
+          const z3 = Math.sin(s.theta) * Math.cos(s.phi) * (s.r / 180) * scaleR;
+          const depth = (z3 + 220) / 380;
+          const alpha = Math.max(0.12, Math.min(0.95, depth));
+          ctx.fillStyle = s.hue;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(cx + x3, cy + y3 + z3 * 0.16, Math.max(0.6, s.size * depth), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1.0;
+
+        // 실시간 AI 탐색/보유 종목 궤도 노드 렌더링
+        const activeNodes = cosmicNodes.length > 0 ? cosmicNodes : [
+          { ticker: 'NVDA', action: 'BUY', isHeld: false, angle: 0.4, radius: 0.65, tilt: 0.1, speed: 0.004 },
+          { ticker: 'AAPL', action: 'HOLD', isHeld: false, angle: 1.9, radius: 0.85, tilt: -0.15, speed: 0.003 },
+          { ticker: 'MSFT', action: 'BUY', isHeld: false, angle: 3.4, radius: 0.55, tilt: 0.2, speed: 0.005 },
+          { ticker: 'GOOGL', action: 'HOLD', isHeld: false, angle: 4.8, radius: 0.78, tilt: -0.1, speed: 0.0035 }
+        ];
+
+        for (const n of activeNodes) {
+          n.angle += n.speed + cosmicSpinBoost * 0.5;
+          const rx = scaleR * n.radius * 1.18;
+          const ry = scaleR * n.radius * 0.52;
+          const px = cx + Math.cos(n.angle) * rx;
+          const py = cy + Math.sin(n.angle) * ry + Math.cos(n.angle) * n.tilt * 30;
+          const depth = (Math.sin(n.angle) + 1.5) / 2.5;
+
+          const color = n.isHeld ? '#38bdf8' : (n.action === 'BUY' ? '#34d399' : (n.action === 'SELL' ? '#fb7185' : '#fbbf24'));
+          const isLocked = cosmicTargetTicker && n.ticker === cosmicTargetTicker;
+
+          // BUY 또는 락온 종목은 중심 코어와 신경망 빔 연결
+          if (n.action === 'BUY' || n.isHeld || isLocked) {
+            ctx.strokeStyle = isLocked ? '#34d399' : `${color}44`;
+            ctx.lineWidth = isLocked ? 2.2 : 1;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+          }
+
+          // 노드 본체 + 보유중/BUY 후광
+          if (n.isHeld || n.action === 'BUY' || isLocked) {
+            ctx.strokeStyle = `${color}88`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(px, py, isLocked ? 12 : 7.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(px, py, (isLocked ? 5.5 : 3.8) * depth + 1, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(n.ticker, px + 8, py + 3);
+        }
+
+        // 매수/매도 체결 쇼크웨이브 링 애니메이션
+        for (let i = cosmicShockwaves.length - 1; i >= 0; i--) {
+          const sw = cosmicShockwaves[i];
+          sw.r += 4.5;
+          sw.alpha *= 0.955;
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1.0;
+          if (sw.r >= sw.maxR || sw.alpha <= 0.02) cosmicShockwaves.splice(i, 1);
+        }
+
+        // 중심 AI 코어 텍스트
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
+        ctx.font = '800 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('AI CORE', cx, cy + 4);
+        ctx.textAlign = 'start';
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeQuantDetailModal();
+    });
+
+    // 초기 로딩: 위젯 설정, 시계, 3D 우주 레이더, 대시보드, 거시 국면, 미니 패널, 브리핑, 로그, 실적 즉시 로드
     loadCmdWidgetState();
     updateKstClock();
     setInterval(updateKstClock, 1000);
+    initCosmicUniverseCanvas();
 
     fetchDashboard();
     fetchMacroRegime();
@@ -5129,5 +5736,18 @@
       }
     }, 3000);
   </script>
+  <!-- 🔍 통합 상세 보기 모달 (TOP 매수 근거 & 종목별 전체 매매 이력) -->
+  <div id="quant-detail-modal" class="quant-modal-backdrop" onclick="if(event.target === this) closeQuantDetailModal()">
+    <div class="quant-modal-card">
+      <div class="quant-modal-header">
+        <div>
+          <div id="quant-modal-title" style="font-size: 16px; font-weight: 800; color: #f8fafc;">상세 정보</div>
+          <div id="quant-modal-sub" style="font-size: 11.5px; color: #94a3b8; font-family: var(--font-mono); margin-top: 3px;">-</div>
+        </div>
+        <button onclick="closeQuantDetailModal()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #f8fafc; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 700;">✕ 닫기</button>
+      </div>
+      <div id="quant-modal-body" class="quant-modal-body"></div>
+    </div>
+  </div>
 </body>
 </html>
