@@ -2677,7 +2677,7 @@
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1205.1</span>
+          <span>🏷️ v1205.2</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2699,21 +2699,21 @@
       <!-- 🎛️ 사용자 맞춤 위젯 선택 바 (ON/OFF 토글 + 브라우저 영구 저장) -->
       <div class="widget-selector-bar">
         <div class="widget-chip-group">
-          <span style="font-size: 11.5px; font-weight: 800; color: #a5b4fc; font-family: var(--font-mono); margin-right: 4px;">🎛️ 표시 위젯 선택:</span>
-          <button class="widget-toggle-chip active" data-widget="cosmos" onclick="toggleCmdWidget('cosmos')">🌌 AI 우주레이더</button>
-          <button class="widget-toggle-chip active" data-widget="toprank" onclick="toggleCmdWidget('toprank')">🔥 TOP 매수순위</button>
-          <button class="widget-toggle-chip active" data-widget="wallet" onclick="toggleCmdWidget('wallet')">💰 지갑·총손익</button>
-          <button class="widget-toggle-chip active" data-widget="macro" onclick="toggleCmdWidget('macro')">🌐 거시국면(VIX·QQQ)</button>
-          <button class="widget-toggle-chip active" data-widget="aisignals" onclick="toggleCmdWidget('aisignals')">🔍 AI 최신감지</button>
-          <button class="widget-toggle-chip active" data-widget="positions" onclick="toggleCmdWidget('positions')">📌 보유포지션</button>
-          <button class="widget-toggle-chip active" data-widget="trades" onclick="toggleCmdWidget('trades')">⚡ 실시간체결</button>
-          <button class="widget-toggle-chip active" data-widget="daily" onclick="toggleCmdWidget('daily')">📅 일별자산추이</button>
-          <button class="widget-toggle-chip active" data-widget="earnings" onclick="toggleCmdWidget('earnings')">🏆 최신실적</button>
-          <button class="widget-toggle-chip active" data-widget="journey" onclick="toggleCmdWidget('journey')">📊 종목타임라인</button>
+          <span style="font-size: 11.5px; font-weight: 800; color: #a5b4fc; font-family: var(--font-mono); margin-right: 4px;">🎛️ 위젯 추가/숨기기:</span>
+          <button class="widget-toggle-chip active" data-widget="cosmos" onclick="toggleCmdWidget('cosmos')">🌌 3D 애니메이션</button>
+          <button class="widget-toggle-chip active" data-widget="toprank" onclick="toggleCmdWidget('toprank')">🔥 TOP 20 순위</button>
+          <button class="widget-toggle-chip" data-widget="wallet" onclick="toggleCmdWidget('wallet')">💰 지갑·총손익</button>
+          <button class="widget-toggle-chip" data-widget="macro" onclick="toggleCmdWidget('macro')">🌐 거시국면(VIX·QQQ)</button>
+          <button class="widget-toggle-chip" data-widget="aisignals" onclick="toggleCmdWidget('aisignals')">🔍 AI 최신감지</button>
+          <button class="widget-toggle-chip" data-widget="positions" onclick="toggleCmdWidget('positions')">📌 보유포지션</button>
+          <button class="widget-toggle-chip" data-widget="trades" onclick="toggleCmdWidget('trades')">⚡ 실시간체결</button>
+          <button class="widget-toggle-chip" data-widget="daily" onclick="toggleCmdWidget('daily')">📅 일별자산추이</button>
+          <button class="widget-toggle-chip" data-widget="earnings" onclick="toggleCmdWidget('earnings')">🏆 최신실적</button>
+          <button class="widget-toggle-chip" data-widget="journey" onclick="toggleCmdWidget('journey')">📊 종목타임라인</button>
         </div>
         <div style="display: flex; gap: 6px;">
+          <button class="term-link-btn" style="background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7;" onclick="applyWidgetPreset('CORE')">🌌 기본 (애니+TOP20)</button>
           <button class="term-link-btn" onclick="applyWidgetPreset('ALL')">전체 켜기</button>
-          <button class="term-link-btn" style="background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.4); color: #6ee7b7;" onclick="applyWidgetPreset('CORE')">핵심만 보기</button>
         </div>
       </div>
 
@@ -2764,15 +2764,15 @@
           <div class="term-panel-header">
             <div class="term-panel-title">
               <span class="term-dot" style="background:#fde047; box-shadow:0 0 10px #fde047;"></span>
-              TOP BUY PRIORITY // 지금 가장 매수 유력 TOP 10
+              TOP BUY PRIORITY // 지금 가장 매수 유력 TOP 20
             </div>
             <div class="term-panel-actions">
               <span style="font-size: 10.5px; color: #94a3b8; font-family: var(--font-mono);">클릭 시 근거 상세</span>
               <button class="term-hide-btn" onclick="toggleCmdWidget('toprank')" title="위젯 숨기기">✕</button>
             </div>
           </div>
-          <div id="cmd-top-rank-list" style="overflow-y: auto; max-height: 515px; padding-right: 2px;">
-            <div style="color: #64748b; font-size: 12px; text-align: center; padding: 36px 0;">AI 매수 우선순위 TOP 10 계산 중...</div>
+          <div id="cmd-top-rank-list" style="overflow-y: auto; max-height: 540px; padding-right: 2px;">
+            <div style="color: #64748b; font-size: 12px; text-align: center; padding: 36px 0;">AI 매수 우선순위 TOP 20 계산 중...</div>
           </div>
         </div>
       </div>
@@ -5239,12 +5239,12 @@
     // ==========================================
     // 🎛️ HFT 커맨드센터 위젯 ON/OFF 커스터마이징 & 미니 패널 동기화
     // ==========================================
-    const CMD_WIDGET_STORAGE_KEY = 'ai_quant_cmd_widgets_v2';
+    const CMD_WIDGET_STORAGE_KEY = 'ai_quant_cmd_widgets_v3';
     const DEFAULT_CMD_WIDGETS = {
       cosmos: true, toprank: true,
-      wallet: true, macro: true, aisignals: true,
-      positions: true, trades: true,
-      daily: true, earnings: true, briefing: true, journey: true
+      wallet: false, macro: false, aisignals: false,
+      positions: false, trades: false,
+      daily: false, earnings: false, journey: false
     };
     let cmdWidgetState = { ...DEFAULT_CMD_WIDGETS };
 
@@ -5270,14 +5270,14 @@
 
     function applyWidgetPreset(preset) {
       if (preset === 'CORE') {
+        cmdWidgetState = { ...DEFAULT_CMD_WIDGETS };
+      } else {
         cmdWidgetState = {
           cosmos: true, toprank: true,
-          wallet: true, macro: true, aisignals: false,
+          wallet: true, macro: true, aisignals: true,
           positions: true, trades: true,
-          daily: true, earnings: false, briefing: false, journey: false
+          daily: true, earnings: true, journey: true
         };
-      } else {
-        cmdWidgetState = { ...DEFAULT_CMD_WIDGETS };
       }
       saveCmdWidgetState();
       applyCmdWidgetVisibility();
@@ -5564,13 +5564,13 @@
       window._topRankMap = {};
       ranked.forEach(item => { window._topRankMap[item.ticker.toUpperCase()] = item; });
 
-      // 1. TOP 10 매수 유력 순위 렌더링 (크로스-패널 빔 타겟 data-ticker 부여)
+      // 1. TOP 20 매수 유력 순위 렌더링 (크로스-패널 빔 타겟 data-ticker 부여)
       const rankEl = document.getElementById('cmd-top-rank-list');
       if (rankEl) {
         if (ranked.length === 0) {
           rankEl.innerHTML = '<div style="color:#64748b;font-size:12px;text-align:center;padding:32px 0;">AI 분석 데이터 대기 중...</div>';
         } else {
-          rankEl.innerHTML = ranked.slice(0, 10).map((item, idx) => {
+          rankEl.innerHTML = ranked.slice(0, 20).map((item, idx) => {
             const rankNum = idx + 1;
             const tk = item.ticker.toUpperCase();
             const act = (item.action || 'HOLD').toUpperCase();
