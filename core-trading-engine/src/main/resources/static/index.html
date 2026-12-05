@@ -2671,16 +2671,13 @@
           <span>🏆</span><span>실적발표</span>
           <span class="tab-badge" id="earnings-count-badge" style="background: rgba(245, 158, 11, 0.22); color: #fbbf24; font-size: 10px; padding: 1px 6px;">REAL</span>
         </button>
-        <button class="nav-tab-btn" id="btn-tab-briefing" onclick="switchMainTab('briefing')">
-          <span>✨</span><span>AI 브리핑</span>
-        </button>
       </nav>
 
       <!-- 우측 실시간 상태 & 버전 -->
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1204.5</span>
+          <span>🏷️ v1205.1</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2712,7 +2709,6 @@
           <button class="widget-toggle-chip active" data-widget="trades" onclick="toggleCmdWidget('trades')">⚡ 실시간체결</button>
           <button class="widget-toggle-chip active" data-widget="daily" onclick="toggleCmdWidget('daily')">📅 일별자산추이</button>
           <button class="widget-toggle-chip active" data-widget="earnings" onclick="toggleCmdWidget('earnings')">🏆 최신실적</button>
-          <button class="widget-toggle-chip active" data-widget="briefing" onclick="toggleCmdWidget('briefing')">✨ 최신브리핑</button>
           <button class="widget-toggle-chip active" data-widget="journey" onclick="toggleCmdWidget('journey')">📊 종목타임라인</button>
         </div>
         <div style="display: flex; gap: 6px;">
@@ -2937,8 +2933,8 @@
         </div>
       </div>
 
-      <!-- ROW 3: 3-COLUMN INTELLIGENCE & LEDGER STRIP (DAILY EQUITY / EARNINGS / HOURLY BRIEFING) -->
-      <div class="cmd-grid-3" id="cmd-row-3">
+      <!-- ROW 3: 2-COLUMN INTELLIGENCE & LEDGER STRIP (DAILY EQUITY / EARNINGS) -->
+      <div class="cmd-grid-2" id="cmd-row-3">
         <!-- PANEL 4: DAILY EQUITY LEDGER -->
         <div class="term-panel" id="widget-panel-daily">
           <div class="term-panel-header">
@@ -2956,7 +2952,7 @@
         <!-- PANEL 5: EARNINGS RADAR -->
         <div class="term-panel" id="widget-panel-earnings">
           <div class="term-panel-header">
-            <div class="term-panel-title"><span class="term-dot" style="background:#fbbf24;"></span> EARNINGS RADAR // 공식 실적</div>
+            <div class="term-panel-title"><span class="term-dot" style="background:#fbbf24;"></span> EARNINGS RADAR // S&P50·나스닥10 공식 실적</div>
             <div class="term-panel-actions">
               <button class="term-link-btn" onclick="switchMainTab('earnings')">실적 전체 ➔</button>
               <button class="term-hide-btn" onclick="toggleCmdWidget('earnings')" title="위젯 숨기기">✕</button>
@@ -2964,20 +2960,6 @@
           </div>
           <div id="cmd-earnings-mini-list" style="overflow-y: auto; max-height: 220px;">
             <div style="color: #64748b; font-size: 12px; text-align: center; padding: 20px 0;">Yahoo Finance 공식 실적 로딩 중...</div>
-          </div>
-        </div>
-
-        <!-- PANEL 6: HOURLY AI BRIEFING -->
-        <div class="term-panel" id="widget-panel-briefing">
-          <div class="term-panel-header">
-            <div class="term-panel-title"><span class="term-dot" style="background:#60a5fa;"></span> HOURLY BRIEFING // AI 시황</div>
-            <div class="term-panel-actions">
-              <button class="term-link-btn" onclick="switchMainTab('briefing')">브리핑 전체 ➔</button>
-              <button class="term-hide-btn" onclick="toggleCmdWidget('briefing')" title="위젯 숨기기">✕</button>
-            </div>
-          </div>
-          <div id="cmd-briefing-mini-box" style="overflow-y: auto; max-height: 220px;">
-            <div style="color: #64748b; font-size: 12px; text-align: center; padding: 20px 0;">최신 1시간 단위 AI 브리핑 로딩 중...</div>
           </div>
         </div>
       </div>
@@ -5315,7 +5297,7 @@
       const r2 = document.getElementById('cmd-row-2');
       if (r2) r2.style.display = (cmdWidgetState.positions || cmdWidgetState.trades) ? 'grid' : 'none';
       const r3 = document.getElementById('cmd-row-3');
-      if (r3) r3.style.display = (cmdWidgetState.daily || cmdWidgetState.earnings || cmdWidgetState.briefing) ? 'grid' : 'none';
+      if (r3) r3.style.display = (cmdWidgetState.daily || cmdWidgetState.earnings) ? 'grid' : 'none';
     }
 
     function updateKstClock() {
@@ -6173,7 +6155,6 @@
     fetchDashboard();
     fetchMacroRegime();
     syncCommandCenterMiniPanels();
-    fetchBriefings();
     loadAnalysisLogs();
     fetchEarnings('ALL');
 
