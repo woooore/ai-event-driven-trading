@@ -1668,6 +1668,9 @@ def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
     if neg_reasons:
         news_score = max(20, 42 - len(neg_reasons) * 10)
 
+    rvol = quant.get('rvol', 1.0)
+    above_ma50 = quant.get('above_ma50', True)
+    rs_vs_qqq = quant.get('rs_vs_qqq', 0.0)
     is_pullback = (down_days >= 2) or (pullback_pct <= -2.5) or (rsi <= 46.0)
     action = "HOLD"
     confidence = 0.62
@@ -1686,7 +1689,14 @@ def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
         confidence = 0.78
         sentiment = "NEGATIVE"
         reason_ko = f"[퀀트·뉴스 실시간 감지] {', '.join(neg_reasons[:2])} 이슈 및 당일 주가({pct_change:+}%) 약세 흐름이 포착되어 리스크 관리 차원에서 보수적 관망/청산을 권고합니다."
-    elif (news_score >= 76 and quant_score >= 72 and rsi < 68.0 and pct_change < 8.0) or (is_pullback and quant_score >= 76 and news_score >= 68):
+    elif (
+        above_ma50
+        and rs_vs_qqq >= -0.5
+        and pct_change > -1.0
+        and pct_change < 7.0
+        and rsi < 66.0
+        and ((news_score >= 76 and quant_score >= 76) or (is_pullback and quant_score >= 80 and news_score >= 72))
+    ):
         action = "BUY"
         confidence = round(min(0.90, 0.78 + (quant_score - 70) * 0.004), 2)
         sentiment = "POSITIVE"
@@ -1701,9 +1711,6 @@ def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
         reason_ko = f"[퀀트·뉴스 실시간 분석] {cat_desc} 소식이 포착되었으나 현재 주가({pct_change:+}%, RSI {rsi:.1f}, 퀀트 {quant_score}점) 기준 초엄선 A급 진입 조건 도달 전이므로 눌림목 지지를 확인하며 신중 관망(HOLD)합니다."
 
     eq_prof = get_equity_strength_profile(ticker)
-    rvol = quant.get('rvol', 1.0)
-    above_ma50 = quant.get('above_ma50', True)
-    rs_vs_qqq = quant.get('rs_vs_qqq', 0.0)
     rvol_tag = f"거래량 {rvol:.1f}배(기관수급)" if rvol >= 1.5 else f"거래량 {rvol:.1f}배"
     rs_tag = f"QQQ대비 {rs_vs_qqq:+.1f}%"
     trend_tag = "MA50 정배열" if above_ma50 else "MA50 하회"
@@ -1964,7 +1971,8 @@ def run_trading_agents_committee(signal: StockSignal, market_data: dict) -> Stoc
             (pct_change >= 6.0 and news_score < 85)
             or (bb >= 0.92 and rsi >= 65.0)
             or (atr_pct >= 5.0 and eq_tier == "B-Tier")
-            or (not above_ma50 and rs_vs_qqq <= -3.5 and news_score < 85)
+            or (not above_ma50)
+            or (rs_vs_qqq < -1.0 and news_score < 88)
         )
         decision = "REJECT" if is_rejected else "APPROVE"
         risk_text = f"ATR 변동폭 {atr_pct:.1f}% 기준 손절 ${signal.stop_loss:.2f}/익절 ${signal.take_profit:.2f} 손익비 감사 완료"
@@ -2211,7 +2219,7 @@ def scan_market_wide_news(batch_size: int = 20):
     all_tickers = list(WATCHLIST_UNIVERSE.keys())
     total_tickers = len(all_tickers)
 
-    maybe_generate_hourly_briefing()
+    # (AI 브리핑 비활성화됨)
 
     start_idx = current_scan_offset % total_tickers
     end_idx = start_idx + batch_size
@@ -2334,7 +2342,6 @@ def main():
 
     get_market_regime(force_refresh=True)
     sync_real_earnings_from_yfinance(force=True)
-    maybe_generate_hourly_briefing(force=True)
 
     while True:
         get_market_regime()
