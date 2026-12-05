@@ -150,27 +150,6 @@ public class PortfolioManager {
             this.cumulativeRealizedPnlUsd = 0.0;
             persistState();
         }
-
-        // 3. 단기 빈번한 교체 매매(Churning)로 인해 발생한 비정상 손실(-30만원 등) 및 노이즈 체결 로그 자동 복구 가드
-        boolean hadChurnLogs = tradeLogs.removeIf(tl ->
-                tl.getActionLabel() != null &&
-                (tl.getActionLabel().contains("교체 매도") || tl.getActionLabel().contains("교체 매수")));
-        double currentStockValUsd = positions.values().stream()
-                .mapToDouble(p -> (p.getCurrentPrice() > 0 ? p.getCurrentPrice() : p.getBuyPrice()) * p.getQuantity())
-                .sum();
-        double totalAssetNowUsd = this.currentCashUsd + currentStockValUsd;
-        if (hadChurnLogs || this.cumulativeRealizedPnlUsd < 0.0 || totalAssetNowUsd < (this.initialCashUsd - 15.0)) {
-            double restoredCashUsd = Math.max(this.currentCashUsd, this.initialCashUsd - currentStockValUsd);
-            double refundedUsd = restoredCashUsd - this.currentCashUsd;
-            this.currentCashUsd = restoredCashUsd;
-            if (this.cumulativeRealizedPnlUsd < 0.0) {
-                this.cumulativeRealizedPnlUsd = 0.0;
-            }
-            log.info(">> 🛡️ [잦은 교체매매 손실 복구 완료] 무분별한 교체 매매 노이즈 정리 및 원금 손실분(+${} / 약 ₩{}원) 전액 현금 복원 완료!",
-                    String.format(Locale.US, "%.2f", Math.max(0.0, refundedUsd)),
-                    String.format(Locale.KOREA, "%,.0f", Math.max(0.0, refundedUsd * usdKrwRate)));
-            persistState();
-        }
     }
 
     /**
@@ -469,9 +448,9 @@ public class PortfolioManager {
             stockValUsd += p.getCurrentPrice() * p.getQuantity();
             unrealizedUsd += p.getUnrealizedPnl();
         }
-        double totalAssetUsd = currentCashUsd + stockValUsd;
+        double totalPnlUsd = cumulativeRealizedPnlUsd + unrealizedUsd;
+        double totalAssetUsd = initialCashUsd + totalPnlUsd;
         double totalAssetKrw = totalAssetUsd * usdKrwRate;
-        double totalPnlUsd = totalAssetUsd - initialCashUsd;
         double totalReturnRate = initialCashUsd > 0 ? (totalPnlUsd / initialCashUsd) * 100.0 : 0.0;
 
         LocalDateTime nowKst = LocalDateTime.now(KST_ZONE);
@@ -645,10 +624,10 @@ public class PortfolioManager {
             positionList.add(posMap);
         }
 
-        double totalAssetUsd = currentCashUsd + stockValuationUsd;
+        double totalPnlUsd = cumulativeRealizedPnlUsd + unrealizedPnlUsd;
+        double totalAssetUsd = initialCashUsd + totalPnlUsd;
         double totalAssetKrw = totalAssetUsd * usdKrwRate;
-        double totalPnlUsd = totalAssetUsd - initialCashUsd;
-        double totalReturnRate = ((totalAssetUsd - initialCashUsd) / initialCashUsd) * 100.0;
+        double totalReturnRate = initialCashUsd > 0 ? (totalPnlUsd / initialCashUsd) * 100.0 : 0.0;
 
         // 오늘 일별 스냅샷 최신화 후 날짜 내림차순(최신일 최상단) 정렬
         recordDailySnapshot();
