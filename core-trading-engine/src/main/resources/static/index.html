@@ -2746,7 +2746,7 @@
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1205.5</span>
+          <span>🏷️ v1205.6</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2792,12 +2792,12 @@
         <div class="term-panel" id="widget-panel-cosmos">
           <div class="term-panel-header" style="flex-wrap: wrap;">
             <div class="term-panel-title">
-              <span class="term-dot" style="background:#34d399; box-shadow:0 0 10px #34d399;"></span>
-              AI LIVE RADAR // 실시간 종목 모멘텀 뷰 (클릭 시 상세 · 휠 줌)
+              <span class="term-dot" style="background:#38bdf8; box-shadow:0 0 10px #38bdf8;"></span>
+              DEEP SPACE QUANT // AI 실시간 탐색 뷰 (클릭 시 상세 · 휠 줌 · 드래그 회전)
             </div>
             <div class="term-panel-actions" style="flex-wrap: wrap;">
-              <button class="term-link-btn" id="btn-3d-mode-bubble" style="background: rgba(16,185,129,0.28); border-color: #34d399; color: #fff;" onclick="setCosmicVisualMode('BUBBLE')">🫧 모멘텀 버블</button>
-              <button class="term-link-btn" id="btn-3d-mode-radar" onclick="setCosmicVisualMode('RADAR')">📡 소나 레이더</button>
+              <button class="term-link-btn" id="btn-3d-mode-orbit" style="background: rgba(56,189,248,0.28); border-color: #38bdf8; color: #fff;" onclick="setCosmicVisualMode('ORBIT')">🪐 오비탈</button>
+              <button class="term-link-btn" id="btn-3d-mode-graph" onclick="setCosmicVisualMode('GRAPH')">🕸️ 섹터 그래프</button>
               <button class="term-link-btn" id="btn-3d-mode-torus" onclick="setCosmicVisualMode('TORUS')">🍩 토러스</button>
               <button class="term-link-btn" id="btn-3d-mode-sphere" onclick="setCosmicVisualMode('SPHERE')">🌐 홀로구체</button>
               <button class="term-link-btn" onclick="adjustCosmicZoom(0.2)" title="확대">🔍+</button>
@@ -5533,19 +5533,20 @@
     let cosmicHoveredTicker = null;
     let cosmicRenderedNodes = [];
     let cosmicResizeFn = null;
-    let cosmicVisualMode = localStorage.getItem('ai_quant_3d_mode_v2') || 'BUBBLE';
+    let cosmicVisualMode = localStorage.getItem('ai_quant_3d_mode_v3') || 'ORBIT';
     let cosmicFlareColor = null;
     let cosmicFlareAlpha = 0;
 
     function setCosmicVisualMode(mode) {
-      cosmicVisualMode = mode || 'BUBBLE';
-      try { localStorage.setItem('ai_quant_3d_mode_v2', cosmicVisualMode); } catch (e) {}
-      ['BUBBLE', 'RADAR', 'TORUS', 'SPHERE'].forEach(m => {
+      cosmicVisualMode = mode || 'ORBIT';
+      if (!['ORBIT', 'GRAPH', 'TORUS', 'SPHERE'].includes(cosmicVisualMode)) cosmicVisualMode = 'ORBIT';
+      try { localStorage.setItem('ai_quant_3d_mode_v3', cosmicVisualMode); } catch (e) {}
+      ['ORBIT', 'GRAPH', 'TORUS', 'SPHERE'].forEach(m => {
         const b = document.getElementById(`btn-3d-mode-${m.toLowerCase()}`);
         if (!b) return;
         const active = m === cosmicVisualMode;
-        b.style.background = active ? 'rgba(16,185,129,0.28)' : 'rgba(99,102,241,0.14)';
-        b.style.borderColor = active ? '#34d399' : 'rgba(99,102,241,0.35)';
+        b.style.background = active ? 'rgba(56,189,248,0.28)' : 'rgba(99,102,241,0.14)';
+        b.style.borderColor = active ? '#38bdf8' : 'rgba(99,102,241,0.35)';
         b.style.color = active ? '#ffffff' : '#a5b4fc';
       });
     }
@@ -5737,6 +5738,19 @@
       setCosmicVisualMode(cosmicVisualMode);
 
       // 1) 🍩 NEURAL TORUS 데이터: 56개의 3D 필라멘트 곡선 + 260개의 방사형 에너지 스파이크 (레퍼런스 사진 스타일!)
+      // 🌌 딥스페이스 별 배경 (원근 시차 + 반짝임 + 가끔 유성)
+      const spaceStars = Array.from({ length: 340 }, () => {
+        const r = Math.random();
+        return {
+          x: Math.random(), y: Math.random(),
+          z: Math.random(),
+          tw: Math.random() * Math.PI * 2,
+          tws: 0.6 + Math.random() * 1.8,
+          hue: r < 0.10 ? 'warm' : (r < 0.28 ? 'blue' : 'white')
+        };
+      });
+      const shootingStars = [];
+
       const torusFilaments = Array.from({ length: 56 }, (_, i) => ({
         uOffset: (i / 56) * Math.PI * 2,
         twist: 2.0 + (i % 3) * 0.5,
@@ -5886,6 +5900,47 @@
         const rotY = t * 0.65 + cosmicDragAngle;
         const rotX = cosmicDragTilt + Math.sin(t * 0.35) * 0.12;
 
+        // 🌌 딥스페이스 별 배경 렌더링 (모든 모드 공통)
+        for (const s of spaceStars) {
+          const par = 0.15 + s.z * 0.85;
+          let sx = (s.x * w + cosmicDragAngle * 40 * par + t * 6 * par) % w;
+          if (sx < 0) sx += w;
+          let sy = (s.y * h + cosmicDragTilt * 25 * par) % h;
+          if (sy < 0) sy += h;
+          const tw = 0.55 + 0.45 * Math.sin(t * s.tws * 3 + s.tw);
+          const a = (0.16 + s.z * 0.72) * tw;
+          const size = 0.35 + s.z * 1.45;
+          ctx.fillStyle = s.hue === 'warm' ? `rgba(253, 230, 190, ${a})` : (s.hue === 'blue' ? `rgba(165, 205, 255, ${a})` : `rgba(241, 245, 255, ${a})`);
+          ctx.beginPath();
+          ctx.arc(sx, sy, size, 0, Math.PI * 2);
+          ctx.fill();
+          if (s.z > 0.94 && tw > 0.9) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${a * 0.45})`;
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(sx - size * 4, sy); ctx.lineTo(sx + size * 4, sy);
+            ctx.moveTo(sx, sy - size * 4); ctx.lineTo(sx, sy + size * 4);
+            ctx.stroke();
+          }
+        }
+        if (Math.random() < 0.005 && shootingStars.length < 2) {
+          shootingStars.push({ x: Math.random() * w * 0.7, y: Math.random() * h * 0.35, vx: 6 + Math.random() * 4, vy: 2.2 + Math.random() * 1.6, life: 1 });
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const ss = shootingStars[i];
+          const g = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 10, ss.y - ss.vy * 10);
+          g.addColorStop(0, `rgba(255, 255, 255, ${Math.max(0, ss.life)})`);
+          g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(ss.x, ss.y);
+          ctx.lineTo(ss.x - ss.vx * 10, ss.y - ss.vy * 10);
+          ctx.stroke();
+          ss.x += ss.vx; ss.y += ss.vy; ss.life -= 0.02;
+          if (ss.life <= 0 || ss.x > w + 60 || ss.y > h + 60) shootingStars.splice(i, 1);
+        }
+
         // 중심 네온 오라 글로우
         const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, baseScale * 1.45);
         aura.addColorStop(0, cosmicFlareAlpha > 0.05 ? `${cosmicFlareColor}44` : 'rgba(139, 92, 246, 0.24)');
@@ -5896,205 +5951,295 @@
         ctx.arc(cx, cy, baseScale * 1.45, 0, Math.PI * 2);
         ctx.fill();
 
-        // === MODE 0 (NEW DEFAULT): 🫧 리퀴드 모멘텀 글래스 버블맵 ===
-        if (cosmicVisualMode === 'BUBBLE') {
-          const activeBubbles = cosmicNodes.length > 0 ? cosmicNodes : [
-            { ticker: 'NVDA', action: 'BUY', isHeld: false, score: 95, pct: 2.4, angle: 0.4 },
-            { ticker: 'AAPL', action: 'HOLD', isHeld: false, score: 78, pct: 0.8, angle: 1.8 },
-            { ticker: 'MSFT', action: 'BUY', isHeld: false, score: 89, pct: 1.5, angle: 3.1 },
-            { ticker: 'GOOGL', action: 'HOLD', isHeld: false, score: 81, pct: -0.4, angle: 4.5 }
-          ];
+        // === MODE 1 (DEFAULT): 🪐 AI 오비탈 시스템 — 중심 AI 항성 주위를 TOP 종목 행성들이 공전 ===
+        if (cosmicVisualMode === 'ORBIT') {
+          const hexA = (hex, a) => hex + Math.max(0, Math.min(255, Math.round(a * 255))).toString(16).padStart(2, '0');
+          const tiltK = Math.max(0.18, Math.min(0.62, 0.36 + cosmicDragTilt * 0.22));
+          const ringR = [baseScale * 0.62, baseScale * 0.98, baseScale * 1.34];
 
-          // 은은한 앰비언트 배경 글로우
-          const bgGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
-          bgGlow.addColorStop(0, cosmicFlareAlpha > 0.08 ? `${cosmicFlareColor}28` : 'rgba(16, 185, 129, 0.07)');
-          bgGlow.addColorStop(0.55, 'rgba(56, 189, 248, 0.04)');
-          bgGlow.addColorStop(1, 'rgba(4, 7, 16, 0)');
-          ctx.fillStyle = bgGlow;
-          ctx.fillRect(0, 0, w, h);
-
-          // 황금각 피보나치 스파이럴 + 부드러운 부유 물리(유기적 흔들림)
-          cosmicRenderedNodes = [];
-          const positions = [];
-          const maxR = Math.min(w, h) * 0.42 * Math.min(1.35, cosmicZoom);
-          for (let i = 0; i < activeBubbles.length; i++) {
-            const n = activeBubbles[i];
-            const score = Number(n.score || 70);
-            const rBubble = Math.max(24, Math.min(54, (22 + ((score - 55) * 0.62)) * Math.min(1.25, cosmicZoom * 0.92)));
-            const spiralAngle = i * 2.39996 + t * 0.08 + cosmicDragAngle * 0.6;
-            const distRatio = i === 0 ? 0.08 : (0.28 + Math.sqrt(i / Math.max(1, activeBubbles.length)) * 0.72);
-            const driftX = Math.sin(t * 0.9 + i * 1.7) * 10;
-            const driftY = Math.cos(t * 0.75 + i * 2.1) * 10;
-            const bx = cx + Math.cos(spiralAngle) * (w * 0.37) * distRatio + driftX;
-            const by = cy + Math.sin(spiralAngle) * (h * 0.36) * distRatio + driftY;
-            positions.push({ n, bx, by, r: rBubble });
-          }
-
-          // 버블 간 부드러운 겹침 방지(2회 소프트 반발)
-          for (let pass = 0; pass < 2; pass++) {
-            for (let i = 0; i < positions.length; i++) {
-              for (let j = i + 1; j < positions.length; j++) {
-                const a = positions[i], b = positions[j];
-                const dx = b.bx - a.bx, dy = b.by - a.by;
-                const d = Math.hypot(dx, dy) || 1;
-                const minD = a.r + b.r + 12;
-                if (d < minD) {
-                  const push = (minD - d) * 0.52;
-                  const nx = dx / d, ny = dy / d;
-                  a.bx -= nx * push; a.by -= ny * push;
-                  b.bx += nx * push; b.by += ny * push;
-                }
-              }
-            }
-          }
-
-          // 상위 버블 간 은은한 유기적 신경망 연결 실선
-          for (let i = 0; i < Math.min(6, positions.length); i++) {
-            for (let j = i + 1; j < Math.min(6, positions.length); j++) {
-              const a = positions[i], b = positions[j];
-              const d = Math.hypot(b.bx - a.bx, b.by - a.by);
-              if (d < 260) {
-                ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - d / 260) * 0.16})`;
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(a.bx, a.by);
-                ctx.lineTo(b.bx, b.by);
-                ctx.stroke();
-              }
-            }
-          }
-
-          // 글래스모피즘 플라즈마 버블 렌더링
-          for (const item of positions) {
-            const { n, bx, by, r } = item;
-            const clampedX = Math.max(r + 10, Math.min(w - r - 10, bx));
-            const clampedY = Math.max(r + 36, Math.min(h - r - 14, by));
-            cosmicRenderedNodes.push({ ticker: n.ticker, action: n.action, score: n.score, sx: clampedX, sy: clampedY });
-
-            const isActiveScan = (cosmicActiveScanTicker && n.ticker === cosmicActiveScanTicker);
-            const isLocked = (cosmicTargetTicker && n.ticker === cosmicTargetTicker) || (cosmicHoveredTicker && n.ticker === cosmicHoveredTicker);
-            const baseCol = n.isHeld ? '#38bdf8' : (n.action === 'BUY' ? '#10b981' : (n.action === 'SELL' ? '#f43f5e' : '#6366f1'));
-            const rimCol = n.isHeld ? '#7dd3fc' : (n.action === 'BUY' ? '#6ee7b7' : (n.action === 'SELL' ? '#fda4af' : '#a5b4fc'));
-
-            // 활성/스캔 중인 버블 외곽 소프트 호흡 펄스 링
-            if (isActiveScan || isLocked) {
-              const pulseR = r + 7 + Math.sin(t * 4) * 3.5;
-              ctx.strokeStyle = isLocked ? '#ffffff' : `${rimCol}aa`;
-              ctx.lineWidth = isLocked ? 2.4 : 1.6;
-              ctx.beginPath();
-              ctx.arc(clampedX, clampedY, pulseR, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-
-            // 유리 구체 그라데이션 본체
-            const orbGrad = ctx.createRadialGradient(clampedX - r * 0.3, clampedY - r * 0.32, r * 0.1, clampedX, clampedY, r);
-            orbGrad.addColorStop(0, `${rimCol}55`);
-            orbGrad.addColorStop(0.55, `${baseCol}2a`);
-            orbGrad.addColorStop(1, 'rgba(9, 13, 26, 0.88)');
-            ctx.fillStyle = orbGrad;
-            ctx.beginPath();
-            ctx.arc(clampedX, clampedY, r, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = (isActiveScan || isLocked) ? rimCol : `${baseCol}88`;
-            ctx.lineWidth = (isActiveScan || isLocked) ? 2.0 : 1.2;
-            ctx.stroke();
-
-            // 상단 유리 하이라이트 반사광
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-            ctx.beginPath();
-            ctx.ellipse(clampedX - r * 0.24, clampedY - r * 0.34, r * 0.34, r * 0.16, -0.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 내부 텍스트 (티커 + 점수 + 등락률)
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#ffffff';
-            ctx.font = `800 ${Math.max(10.5, Math.min(14, r * 0.33))}px "JetBrains Mono", monospace`;
-            ctx.fillText(n.ticker, clampedX, clampedY - 2);
-            ctx.fillStyle = rimCol;
-            ctx.font = `700 ${Math.max(9.5, Math.min(11.5, r * 0.26))}px "JetBrains Mono", monospace`;
-            ctx.fillText(`${n.score || '-'}점`, clampedX, clampedY + 12);
-            if (r >= 34 && n.pct != null) {
-              const pVal = Number(n.pct);
-              ctx.fillStyle = pVal >= 0 ? '#6ee7b7' : '#fda4af';
-              ctx.font = '600 9.5px "JetBrains Mono", monospace';
-              ctx.fillText(`${pVal >= 0 ? '+' : ''}${pVal.toFixed(1)}%`, clampedX, clampedY + 23);
-            }
-            ctx.textAlign = 'start';
-          }
-        }
-        // === MODE 1: 📡 월스트리트 소나 레이더 ===
-        else if (cosmicVisualMode === 'RADAR') {
-          const maxRad = Math.min(w, h) * 0.44 * Math.min(1.3, cosmicZoom);
-          // 동심원 전술 그리드
-          [0.30, 0.56, 0.80, 1.0].forEach((ratio, idx) => {
-            ctx.strokeStyle = `rgba(52, 211, 153, ${0.24 - idx * 0.04})`;
+          // 궤도 링 (안쪽 TOP1~5 · 중간 TOP6~10 · 바깥 TOP11~)
+          ringR.forEach((R, idx) => {
+            ctx.strokeStyle = `rgba(148, 163, 255, ${0.17 - idx * 0.04})`;
             ctx.lineWidth = 1;
+            ctx.setLineDash(idx === 2 ? [3, 6] : []);
             ctx.beginPath();
-            ctx.arc(cx, cy, maxRad * ratio, 0, Math.PI * 2);
+            ctx.ellipse(cx, cy, R, R * tiltK, 0, 0, Math.PI * 2);
             ctx.stroke();
           });
-          // 십자선
-          ctx.strokeStyle = 'rgba(52, 211, 153, 0.12)';
-          ctx.beginPath();
-          ctx.moveTo(cx - maxRad, cy); ctx.lineTo(cx + maxRad, cy);
-          ctx.moveTo(cx, cy - maxRad); ctx.lineTo(cx, cy + maxRad);
-          ctx.stroke();
+          ctx.setLineDash([]);
 
-          // 회전하는 레이더 스위프 빔 (부드러운 부채꼴 잔상)
-          const sweepA = (t * 1.1 + cosmicDragAngle) % (Math.PI * 2);
-          for (let s = 0; s < 18; s++) {
-            const a0 = sweepA - s * 0.045;
-            const a1 = sweepA - (s + 1) * 0.045;
-            ctx.fillStyle = `rgba(16, 185, 129, ${(1 - s / 18) * 0.18})`;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.arc(cx, cy, maxRad, a1, a0);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.strokeStyle = 'rgba(110, 231, 183, 0.85)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + Math.cos(sweepA) * maxRad, cy + Math.sin(sweepA) * maxRad);
-          ctx.stroke();
+          const list = cosmicNodes.length > 0 ? cosmicNodes : [
+            { ticker: 'NVDA', action: 'BUY', isHeld: false, score: 92 },
+            { ticker: 'MSFT', action: 'BUY', isHeld: false, score: 88 },
+            { ticker: 'GOOGL', action: 'HOLD', isHeld: false, score: 81 },
+            { ticker: 'AAPL', action: 'HOLD', isHeld: false, score: 78 }
+          ];
 
-          // 레이더 위 종목 블립 (점수가 높을수록 중심 S급 코어에 가깝게 배치!)
-          const activeRadar = cosmicNodes.length > 0 ? cosmicNodes : [];
-          cosmicRenderedNodes = [];
-          for (let i = 0; i < activeRadar.length; i++) {
-            const n = activeRadar[i];
+          const bodies = list.map((n, i) => {
+            const ring = i < 5 ? 0 : (i < 10 ? 1 : 2);
+            const R = ringR[ring];
+            const idxInRing = ring === 0 ? i : (ring === 1 ? i - 5 : i - 10);
+            const countInRing = ring === 0 ? Math.min(5, list.length) : (ring === 1 ? Math.min(5, Math.max(1, list.length - 5)) : Math.max(1, list.length - 10));
+            const speed = [0.22, 0.14, 0.09][ring];
+            const a = (idxInRing / Math.max(1, countInRing)) * Math.PI * 2 + t * speed + cosmicDragAngle + ring * 0.6;
+            const x = cx + Math.cos(a) * R;
+            const y = cy + Math.sin(a) * R * tiltK;
+            const depth = (Math.sin(a) + 1) / 2;
             const score = Number(n.score || 70);
-            const rNorm = Math.max(0.16, Math.min(0.94, 1.08 - (score / 115)));
-            const a = (i / Math.max(1, activeRadar.length)) * Math.PI * 2 + 0.3;
-            const px = cx + Math.cos(a) * maxRad * rNorm;
-            const py = cy + Math.sin(a) * maxRad * rNorm;
-            cosmicRenderedNodes.push({ ticker: n.ticker, action: n.action, score: n.score, sx: px, sy: py });
+            const size = Math.max(5, Math.min(15, 4 + (score - 50) * 0.2)) * (0.72 + depth * 0.42) * Math.min(1.3, cosmicZoom);
+            return { n, a, R, x, y, depth, size };
+          });
 
-            const diffA = Math.abs(((sweepA - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-            const justSwept = diffA < 0.35;
-            const isActiveScan = (cosmicActiveScanTicker && n.ticker === cosmicActiveScanTicker);
+          const drawBody = (b) => {
+            const { n, a, R, x, y, depth, size } = b;
             const color = n.isHeld ? '#38bdf8' : (n.action === 'BUY' ? '#34d399' : (n.action === 'SELL' ? '#fb7185' : '#fbbf24'));
+            const isActive = !!(cosmicActiveScanTicker && n.ticker === cosmicActiveScanTicker);
+            const isLocked = !!((cosmicTargetTicker && n.ticker === cosmicTargetTicker) || (cosmicHoveredTicker && n.ticker === cosmicHoveredTicker));
+            const hi = isActive || isLocked;
 
-            if (justSwept || isActiveScan) {
-              ctx.strokeStyle = `${color}aa`;
-              ctx.lineWidth = 1.6;
+            // 공전 궤적 꼬리 (혜성 잔상)
+            for (let k = 1; k <= 14; k++) {
+              const ta = a - k * 0.035;
+              const tx = cx + Math.cos(ta) * R;
+              const ty = cy + Math.sin(ta) * R * tiltK;
+              ctx.fillStyle = hexA(color, (1 - k / 14) * 0.32 * (0.5 + depth * 0.5));
               ctx.beginPath();
-              ctx.arc(px, py, justSwept ? 14 : 10, 0, Math.PI * 2);
+              ctx.arc(tx, ty, Math.max(0.6, size * 0.42 * (1 - k / 16)), 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // 발광 헤일로
+            const haloR = size * (hi ? 3.6 : 2.4);
+            const halo = ctx.createRadialGradient(x, y, size * 0.4, x, y, haloR);
+            halo.addColorStop(0, hexA(color, hi ? 0.55 : 0.26));
+            halo.addColorStop(1, hexA(color, 0));
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(x, y, haloR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 행성 본체 (중심 항성 방향에서 빛을 받는 입체 음영)
+            const lx = x + ((cx - x) / (R || 1)) * size * 0.45;
+            const ly = y + ((cy - y) / (R || 1)) * size * 0.45;
+            const bodyG = ctx.createRadialGradient(lx, ly, size * 0.1, x, y, size);
+            bodyG.addColorStop(0, '#ffffff');
+            bodyG.addColorStop(0.35, color);
+            bodyG.addColorStop(1, 'rgba(6, 10, 22, 0.95)');
+            ctx.fillStyle = bodyG;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 보유 종목 = 토성형 고리
+            if (n.isHeld) {
+              ctx.strokeStyle = 'rgba(125, 211, 252, 0.8)';
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              ctx.ellipse(x, y, size * 1.9, size * 0.55, -0.35, 0, Math.PI * 2);
               ctx.stroke();
             }
-            ctx.fillStyle = color;
+
+            // AI 스캔/락온 = 부드러운 호흡 링
+            if (hi) {
+              const pr = size * 2 + Math.sin(t * 5) * 2.5;
+              ctx.strokeStyle = isLocked ? 'rgba(255, 255, 255, 0.9)' : hexA(color, 0.75);
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(x, y, pr, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            // 라벨 (뒤쪽 행성은 은은하게)
+            ctx.font = `700 ${depth > 0.5 ? 11 : 10}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = `rgba(241, 245, 249, ${0.5 + depth * 0.5})`;
+            ctx.fillText(n.ticker, x + size + 5, y - 1);
+            ctx.font = '600 9.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = hexA(color, 0.55 + depth * 0.45);
+            ctx.fillText(`${n.score ?? '-'}점`, x + size + 5, y + 10);
+
+            cosmicRenderedNodes.push({ ticker: n.ticker, action: n.action, score: n.score, sx: x, sy: y });
+          };
+
+          const drawCore = () => {
+            const flare = cosmicFlareAlpha > 0.05 && cosmicFlareColor;
+            const coreR = baseScale * 0.15;
+            const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 3.2);
+            cg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            cg.addColorStop(0.18, flare ? hexA(cosmicFlareColor, 0.85) : 'rgba(186, 230, 253, 0.85)');
+            cg.addColorStop(0.45, flare ? hexA(cosmicFlareColor, 0.25) : 'rgba(99, 102, 241, 0.20)');
+            cg.addColorStop(1, 'rgba(4, 7, 16, 0)');
+            ctx.fillStyle = cg;
             ctx.beginPath();
-            ctx.arc(px, py, isActiveScan ? 5.5 : 4.2, 0, Math.PI * 2);
+            ctx.arc(cx, cy, coreR * 3.2, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.font = '700 10.5px "JetBrains Mono", monospace';
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillText(`${n.ticker} ${n.score}`, px + 9, py + 3);
-          }
+            // 천천히 회전하는 코로나 광선
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(t * 0.15);
+            for (let r = 0; r < 4; r++) {
+              ctx.rotate(Math.PI / 4);
+              const lg = ctx.createLinearGradient(-coreR * 3, 0, coreR * 3, 0);
+              lg.addColorStop(0, 'rgba(255, 255, 255, 0)');
+              lg.addColorStop(0.5, 'rgba(255, 255, 255, 0.22)');
+              lg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+              ctx.strokeStyle = lg;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(-coreR * 3, 0);
+              ctx.lineTo(coreR * 3, 0);
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.7)';
+            ctx.font = '800 10px "JetBrains Mono", monospace';
+            ctx.fillText('AI CORE', cx, cy + coreR * 1.6 + 12);
+            ctx.textAlign = 'start';
+          };
+
+          // 원근감: 뒤쪽 행성 -> 중심 항성 -> 앞쪽 행성 순서로 렌더링
+          cosmicRenderedNodes = [];
+          bodies.filter(b => b.depth < 0.5).sort((p, q) => p.depth - q.depth).forEach(drawBody);
+          drawCore();
+          bodies.filter(b => b.depth >= 0.5).sort((p, q) => p.depth - q.depth).forEach(drawBody);
+          cosmicRenderedNodes.reverse(); // 앞쪽 행성 클릭 우선
         }
-        // === MODE 2: 🍩 3D NEURAL TORUS ===
+        // === MODE 2: 🕸️ 팔란티어 / 아캄 스타일 섹터 별자리 지식 그래프 ===
+        else if (cosmicVisualMode === 'GRAPH') {
+          const SECTOR_MAP = {
+            NVDA: 0, AVGO: 0, AMD: 0, QCOM: 0, MU: 0, AMAT: 0, LRCX: 0, KLAC: 0, TSM: 0, INTC: 0, TXN: 0, ADI: 0,
+            AAPL: 1, MSFT: 1, GOOGL: 1, AMZN: 1, META: 1, ORCL: 1, CRM: 1, NOW: 1, PLTR: 1, NFLX: 1, ADBE: 1, INTU: 1, CSCO: 1, IBM: 1, T: 1,
+            JPM: 2, V: 2, MA: 2, BAC: 2, WFC: 2, GS: 2, MS: 2, C: 2, AXP: 2, SPGI: 2, 'BRK-B': 2,
+            LLY: 3, UNH: 3, JNJ: 3, ABBV: 3, MRK: 3, TMO: 3, ABT: 3, ISRG: 3, CAT: 3, GE: 3, XOM: 3, CVX: 3, WMT: 3, COST: 3, HD: 3, PG: 3, KO: 3, PEP: 3, TSLA: 3, ADP: 3
+          };
+          const SECTORS = [
+            { name: 'AI · 반도체', color: '#38bdf8', angle: -Math.PI * 0.72 },
+            { name: '빅테크 · SW', color: '#a78bfa', angle: -Math.PI * 0.28 },
+            { name: '금융 · 결제', color: '#fbbf24', angle: Math.PI * 0.72 },
+            { name: '헬스 · 산업', color: '#34d399', angle: Math.PI * 0.28 }
+          ];
+          const hubDistX = w * 0.27 * Math.min(1.25, cosmicZoom * 0.92);
+          const hubDistY = h * 0.25 * Math.min(1.25, cosmicZoom * 0.92);
+          const hubs = SECTORS.map((sec, idx) => ({
+            ...sec,
+            hx: cx + Math.cos(sec.angle + cosmicDragAngle * 0.25) * hubDistX,
+            hy: cy + Math.sin(sec.angle + cosmicDragAngle * 0.25) * hubDistY,
+            nodes: []
+          }));
+
+          const list = cosmicNodes.length > 0 ? cosmicNodes : [];
+          list.forEach((n, i) => {
+            const sIdx = SECTOR_MAP[n.ticker] != null ? SECTOR_MAP[n.ticker] : (i % 4);
+            hubs[sIdx].nodes.push(n);
+          });
+
+          // 중심 AI-HUB <-> 4대 섹터 허브 연결선 + 흐르는 데이터 펄스
+          hubs.forEach((hub, hIdx) => {
+            ctx.strokeStyle = `${hub.color}44`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(hub.hx, hub.hy);
+            ctx.stroke();
+
+            const p = (t * 0.45 + hIdx * 0.25) % 1;
+            ctx.fillStyle = hub.color;
+            ctx.beginPath();
+            ctx.arc(cx + (hub.hx - cx) * p, cy + (hub.hy - cy) * p, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 섹터 허브 육각형 노드
+            ctx.strokeStyle = `${hub.color}aa`;
+            ctx.fillStyle = 'rgba(8, 13, 28, 0.9)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const ka = (k / 6) * Math.PI * 2 - Math.PI / 6;
+              const vx = hub.hx + Math.cos(ka) * 14;
+              const vy = hub.hy + Math.sin(ka) * 14;
+              if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.font = '800 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = hub.color;
+            ctx.fillText(hub.name, hub.hx, hub.hy - 20);
+            ctx.textAlign = 'start';
+          });
+
+          // 중심 AI CORE 다이아몬드
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 16); ctx.lineTo(cx + 16, cy);
+          ctx.lineTo(cx, cy + 16); ctx.lineTo(cx - 16, cy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.font = '800 9.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText('AI', cx, cy + 3.5);
+          ctx.textAlign = 'start';
+
+          // 섹터별 종목 별자리 노드 배치 & 연결선
+          cosmicRenderedNodes = [];
+          const spreadR = Math.min(w, h) * 0.165 * Math.min(1.25, cosmicZoom * 0.92);
+          hubs.forEach((hub) => {
+            const cnt = hub.nodes.length;
+            hub.nodes.forEach((n, idx) => {
+              const a = hub.angle + ((idx - (cnt - 1) / 2) * 0.58) + Math.sin(t * 0.6 + idx) * 0.04;
+              const dist = spreadR * (0.72 + (idx % 2) * 0.34);
+              const nx = Math.max(36, Math.min(w - 64, hub.hx + Math.cos(a) * dist));
+              const ny = Math.max(42, Math.min(h - 28, hub.hy + Math.sin(a) * dist));
+              cosmicRenderedNodes.push({ ticker: n.ticker, action: n.action, score: n.score, sx: nx, sy: ny });
+
+              const color = n.isHeld ? '#38bdf8' : (n.action === 'BUY' ? '#34d399' : (n.action === 'SELL' ? '#fb7185' : '#cbd5e1'));
+              const isActive = !!(cosmicActiveScanTicker && n.ticker === cosmicActiveScanTicker);
+              const isLocked = !!((cosmicTargetTicker && n.ticker === cosmicTargetTicker) || (cosmicHoveredTicker && n.ticker === cosmicHoveredTicker));
+
+              // 섹터 허브 -> 종목 선
+              ctx.strokeStyle = (isActive || isLocked) ? color : `${hub.color}55`;
+              ctx.lineWidth = (isActive || isLocked) ? 1.8 : 0.9;
+              ctx.beginPath();
+              ctx.moveTo(hub.hx, hub.hy);
+              ctx.lineTo(nx, ny);
+              ctx.stroke();
+
+              // 노드 다이아몬드/서클 + 외곽 링
+              if (isActive || isLocked || n.isHeld) {
+                ctx.strokeStyle = isLocked ? '#ffffff' : `${color}aa`;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(nx, ny, (isActive || isLocked) ? 11 + Math.sin(t * 5) * 2 : 8.5, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+              ctx.fillStyle = color;
+              ctx.beginPath();
+              ctx.arc(nx, ny, (isActive || isLocked) ? 5.2 : 4.0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // 깔끔한 팔란티어 스타일 태그
+              const tag = `${n.ticker} ${n.score ?? ''}`;
+              ctx.font = '700 10.5px "JetBrains Mono", monospace';
+              const tw = ctx.measureText(tag).width;
+              ctx.fillStyle = (isActive || isLocked) ? 'rgba(15, 23, 42, 0.95)' : 'rgba(5, 8, 17, 0.78)';
+              ctx.fillRect(nx + 8, ny - 8, tw + 8, 16);
+              ctx.strokeStyle = (isActive || isLocked) ? color : `${color}55`;
+              ctx.lineWidth = 0.8;
+              ctx.strokeRect(nx + 8, ny - 8, tw + 8, 16);
+              ctx.fillStyle = '#f8fafc';
+              ctx.fillText(tag, nx + 12, ny + 3.5);
+            });
+          });
+        }
+        // === MODE 3: 🍩 3D NEURAL TORUS ===
         else if (cosmicVisualMode === 'TORUS') {
           const R = baseScale * 0.72;
           const r = baseScale * 0.42;
