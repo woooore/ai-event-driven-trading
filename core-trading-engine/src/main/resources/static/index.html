@@ -2622,6 +2622,142 @@
       transition: all 0.25s ease;
     }
 
+    /* ============================================================
+       GROK BOT TERMINAL STYLE — 6-STAGE PIPELINE & EQUITY/QUANTSTATS (v1208.1)
+       ============================================================ */
+    .grok-flow-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .grok-flow-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .grok-flow-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .grok-stage-node {
+      position: relative;
+      background: rgba(13, 19, 34, 0.9);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      border-radius: 10px;
+      padding: 10px 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      transition: all 0.2s ease;
+    }
+
+    .grok-stage-node.stage-active {
+      border-color: rgba(52, 211, 153, 0.85);
+      background: rgba(16, 185, 129, 0.10);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
+    }
+
+    .grok-stage-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .grok-stage-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: 0.05em;
+    }
+
+    .grok-stage-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .grok-split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .grok-split-2 { grid-template-columns: 1fr; }
+    }
+
+    .grok-sub-box {
+      background: rgba(7, 11, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .grok-rule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .grok-rule-row:last-child { border-bottom: none; }
+
+    .grok-bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .grok-bar-track {
+      height: 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .grok-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.35s ease;
+    }
+
+    .grok-tail-log {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.65;
+      background: rgba(4, 7, 15, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 9px;
+      padding: 10px 12px;
+      max-height: 215px;
+      overflow-y: auto;
+      color: #cbd5e1;
+    }
+
+    .grok-equity-svg-wrap {
+      width: 100%;
+      height: 205px;
+      background: rgba(4, 7, 15, 0.72);
+      border: 1px solid rgba(99, 102, 241, 0.18);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
     .top-rank-num {
       width: 28px;
       height: 28px;
@@ -2746,7 +2882,7 @@
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1205.6</span>
+          <span>🏷️ v1208.1</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2771,6 +2907,8 @@
           <span style="font-size: 11.5px; font-weight: 800; color: #a5b4fc; font-family: var(--font-mono); margin-right: 4px;">🎛️ 위젯 추가/숨기기:</span>
           <button class="widget-toggle-chip active" data-widget="cosmos" onclick="toggleCmdWidget('cosmos')">🌌 3D 애니메이션</button>
           <button class="widget-toggle-chip active" data-widget="toprank" onclick="toggleCmdWidget('toprank')">🔥 TOP 20 순위</button>
+          <button class="widget-toggle-chip active" data-widget="pipeline" onclick="toggleCmdWidget('pipeline')">⚡ 6단계 매매법·룰</button>
+          <button class="widget-toggle-chip active" data-widget="equity" onclick="toggleCmdWidget('equity')">📈 자산그래프·성과</button>
           <button class="widget-toggle-chip" data-widget="wallet" onclick="toggleCmdWidget('wallet')">💰 지갑·총손익</button>
           <button class="widget-toggle-chip" data-widget="macro" onclick="toggleCmdWidget('macro')">🌐 거시국면(VIX·QQQ)</button>
           <button class="widget-toggle-chip" data-widget="aisignals" onclick="toggleCmdWidget('aisignals')">🔍 AI 최신감지</button>
@@ -2781,7 +2919,7 @@
           <button class="widget-toggle-chip" data-widget="journey" onclick="toggleCmdWidget('journey')">📊 종목타임라인</button>
         </div>
         <div style="display: flex; gap: 6px;">
-          <button class="term-link-btn" style="background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7;" onclick="applyWidgetPreset('CORE')">🌌 기본 (애니+TOP20)</button>
+          <button class="term-link-btn" style="background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7;" onclick="applyWidgetPreset('CORE')">🌌 기본 (핵심 뷰)</button>
           <button class="term-link-btn" onclick="applyWidgetPreset('ALL')">전체 켜기</button>
         </div>
       </div>
@@ -2843,6 +2981,128 @@
           </div>
           <div id="cmd-top-rank-list" style="overflow-y: auto; max-height: calc(100vh - 205px); padding-right: 2px;">
             <div style="color: #64748b; font-size: 12px; text-align: center; padding: 36px 0;">AI 매수 우선순위 TOP 20 계산 중...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROK TERMINAL ROW A: ⚡ 6-STAGE HARD HANDOFF PIPELINE + 8 HARD RULES + ANALYST SCORE 0-100 -->
+      <div class="term-panel" id="widget-panel-pipeline" style="margin-bottom: 14px;">
+        <div class="term-panel-header">
+          <div class="term-panel-title">
+            <span class="term-dot" style="background:#34d399; box-shadow:0 0 10px #34d399;"></span>
+            LIVE FLOW · 6-AGENT HARD HANDOFFS · 매매법 8대 필터 & 실시간 채점
+          </div>
+          <div class="term-panel-actions">
+            <span id="grok-active-ticker-pill" class="term-live-tag" style="background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: #38bdf8;">대상: 스캔중</span>
+            <button class="term-hide-btn" onclick="toggleCmdWidget('pipeline')" title="위젯 숨기기">✕</button>
+          </div>
+        </div>
+
+        <!-- 6단계 파이프라인 흐름도 -->
+        <div class="grok-flow-strip">
+          <div class="grok-stage-node stage-active" id="grok-stage-scout">
+            <div class="grok-stage-icon" style="border-color: rgba(56,189,248,0.5); color: #38bdf8;">🔍</div>
+            <div class="grok-stage-name">1. SCOUT</div>
+            <div class="grok-stage-sub" id="grok-cnt-scout">실시간 뉴스 스캔</div>
+          </div>
+          <div class="grok-stage-node" id="grok-stage-filter">
+            <div class="grok-stage-icon" style="border-color: rgba(244,63,94,0.5); color: #fb7185;">🔻</div>
+            <div class="grok-stage-name">2. FILTER</div>
+            <div class="grok-stage-sub" id="grok-cnt-filter">8대 룰 엄격 필터</div>
+          </div>
+          <div class="grok-stage-node" id="grok-stage-analyst">
+            <div class="grok-stage-icon" style="border-color: rgba(167,139,250,0.5); color: #a78bfa;">📊</div>
+            <div class="grok-stage-name">3. ANALYST</div>
+            <div class="grok-stage-sub" id="grok-cnt-analyst">0~100 종합 채점</div>
+          </div>
+          <div class="grok-stage-node" id="grok-stage-executor">
+            <div class="grok-stage-icon" style="border-color: rgba(16,185,129,0.5); color: #34d399;">⚡</div>
+            <div class="grok-stage-name">4. EXECUTOR</div>
+            <div class="grok-stage-sub" id="grok-cnt-executor">22:30~06:00 집행</div>
+          </div>
+          <div class="grok-stage-node" id="grok-stage-risk">
+            <div class="grok-stage-icon" style="border-color: rgba(251,191,36,0.5); color: #fbbf24;">🛡️</div>
+            <div class="grok-stage-name">5. RISK</div>
+            <div class="grok-stage-sub" id="grok-cnt-risk">본절·트레일·손절</div>
+          </div>
+          <div class="grok-stage-node" id="grok-stage-logger">
+            <div class="grok-stage-icon" style="border-color: rgba(96,165,250,0.5); color: #60a5fa;">📝</div>
+            <div class="grok-stage-name">6. LOGGER</div>
+            <div class="grok-stage-sub" id="grok-cnt-logger">Redis 영구 기록</div>
+          </div>
+        </div>
+
+        <!-- 8 HARD RULES (좌) + ANALYST SCORE 0-100 원형 게이지 (우) -->
+        <div class="grok-split-2">
+          <div class="grok-sub-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-family:var(--font-mono); font-size:11px;">
+              <span style="color:#94a3b8; font-weight:800;">FILTER · 8 HARD RULES (현재 종목 검증)</span>
+              <span id="grok-filter-verdict" style="color:#34d399; font-weight:800;">CHECKING</span>
+            </div>
+            <div id="grok-rules-list">
+              <div style="color:#64748b; font-size:11.5px; padding:14px 0; text-align:center;">종목 데이터 동기화 중...</div>
+            </div>
+          </div>
+
+          <div class="grok-sub-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:var(--font-mono); font-size:11px;">
+              <span style="color:#94a3b8; font-weight:800;">ANALYST · SCORE 0-100 (세부 점수 분해)</span>
+              <span id="grok-analyst-handoff" style="color:#a5b4fc; font-weight:800;">75+ → EXECUTOR</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+              <div id="grok-score-bars" style="flex:1; min-width:200px;"></div>
+              <div id="grok-score-ring" style="width:108px; height:108px; flex-shrink:0; display:flex; align-items:center; justify-content:center;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROK TERMINAL ROW B: 📈 나의 현재 자산 그래프 + QUANTSTATS 성과 리포트 + $ tail -f trading.log -->
+      <div class="term-panel" id="widget-panel-equity" style="margin-bottom: 14px;">
+        <div class="term-panel-header">
+          <div class="term-panel-title">
+            <span class="term-dot" style="background:#38bdf8; box-shadow:0 0 10px #38bdf8;"></span>
+            EQUITY CURVE · QUANTSTATS PERFORMANCE &amp; LIVE TERMINAL LOG
+          </div>
+          <div class="term-panel-actions">
+            <span id="grok-equity-header-val" style="font-family:var(--font-mono); font-size:12px; font-weight:800; color:#34d399;">₩20,000,000 (+0.00%)</span>
+            <button class="term-hide-btn" onclick="toggleCmdWidget('equity')" title="위젯 숨기기">✕</button>
+          </div>
+        </div>
+
+        <div class="grok-split-2">
+          <!-- 좌: 실시간 총 평가 자산 그래프 -->
+          <div class="grok-sub-box">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; font-family:var(--font-mono);">
+              <div>
+                <div style="font-size:10.5px; color:#64748b;">MY PORTFOLIO EQUITY CURVE (원금 ₩20,000,000 기준)</div>
+                <div id="grok-eq-big-krw" style="font-size:20px; font-weight:800; color:#f8fafc; margin-top:2px;">₩20,000,000</div>
+              </div>
+              <div style="text-align:right;">
+                <div id="grok-eq-pnl-pct" class="profit-positive" style="font-size:16px; font-weight:800;">+0.00%</div>
+                <div id="grok-eq-pnl-usd" style="font-size:11px; color:#94a3b8;">+$0.00</div>
+              </div>
+            </div>
+            <div class="grok-equity-svg-wrap" id="grok-equity-chart-box">
+              <div style="color:#64748b; font-size:12px; text-align:center; padding-top:80px;">자산 그래프 로딩 중...</div>
+            </div>
+            <div id="grok-quantstats-strip" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px;">
+              <div class="term-mini-box"><div class="term-mini-label">승률 (WIN RATE)</div><div class="term-mini-val" id="qs-winrate">-</div></div>
+              <div class="term-mini-box"><div class="term-mini-label">최고 수익 (BEST)</div><div class="term-mini-val profit-positive" id="qs-best">-</div></div>
+              <div class="term-mini-box"><div class="term-mini-label">최대 손실 (WORST)</div><div class="term-mini-val profit-negative" id="qs-worst">-</div></div>
+              <div class="term-mini-box"><div class="term-mini-label">최대 낙폭 (MDD)</div><div class="term-mini-val" id="qs-mdd" style="color:#fbbf24;">0.00%</div></div>
+            </div>
+          </div>
+
+          <!-- 우: $ tail -f trading.log 실시간 터미널 로그 -->
+          <div class="grok-sub-box" style="display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-family:var(--font-mono); font-size:11px;">
+              <span style="color:#34d399; font-weight:800;">$ tail -f trading.log</span>
+              <span id="grok-tail-line-cnt" style="color:#64748b;">live stream</span>
+            </div>
+            <div class="grok-tail-log" id="grok-tail-log-box" style="flex:1; max-height:270px;">
+              <div style="color:#64748b;">실시간 AI 판단 &amp; 체결 스트림 대기 중...</div>
+            </div>
           </div>
         </div>
       </div>
@@ -3810,6 +4070,7 @@
 
       // 5. 일별 매매 일지 렌더링
       window.lastDashboardData = data;
+      try { renderGrokEquityAndQuantStats(data); } catch (e) {}
       try { renderDiaryTab(data); } catch (e) { console.error('renderDiaryTab error:', e); }
 
       // 6. 💼 보유 잔고 (Portfolio Balance) 전용 탭 렌더링
@@ -5309,9 +5570,10 @@
     // ==========================================
     // 🎛️ HFT 커맨드센터 위젯 ON/OFF 커스터마이징 & 미니 패널 동기화
     // ==========================================
-    const CMD_WIDGET_STORAGE_KEY = 'ai_quant_cmd_widgets_v3';
+    const CMD_WIDGET_STORAGE_KEY = 'ai_quant_cmd_widgets_v4';
     const DEFAULT_CMD_WIDGETS = {
       cosmos: true, toprank: true,
+      pipeline: true, equity: true,
       wallet: false, macro: false, aisignals: false,
       positions: false, trades: false,
       daily: false, earnings: false, journey: false
@@ -5344,6 +5606,7 @@
       } else {
         cmdWidgetState = {
           cosmos: true, toprank: true,
+          pipeline: true, equity: true,
           wallet: true, macro: true, aisignals: true,
           positions: true, trades: true,
           daily: true, earnings: true, journey: true
@@ -5511,11 +5774,271 @@
       } catch (e) {}
     }
 
-    // renderDailySnapshotTable 호출 시 커맨드센터 미니 일별 장부 및 스파크라인도 함께 동기화
+    // ==========================================
+    // ⚡ GROK BOT TERMINAL — 6-STAGE PIPELINE · 8 HARD RULES · EQUITY CURVE · QUANTSTATS
+    // ==========================================
+    function renderGrokPipelinePanel(ticker) {
+      const item = (window._topRankMap || {})[(ticker || '').toUpperCase()];
+      const dash = window.lastDashboardData || {};
+      const tradeLogs = dash.tradeLogs || [];
+      const positions = dash.positions || [];
+      const totalScanned = window._latestAnalysisLogsCount || Object.keys(window._topRankMap || {}).length;
+      const buyCandidates = Object.values(window._topRankMap || {}).filter(x => (x.action || '').toUpperCase() === 'BUY').length;
+      const killedCount = Math.max(0, totalScanned - buyCandidates);
+
+      const sScout = document.getElementById('grok-cnt-scout');
+      const sFilter = document.getElementById('grok-cnt-filter');
+      const sAnalyst = document.getElementById('grok-cnt-analyst');
+      const sExec = document.getElementById('grok-cnt-executor');
+      const sRisk = document.getElementById('grok-cnt-risk');
+      const sLogger = document.getElementById('grok-cnt-logger');
+      if (sScout) sScout.textContent = `${totalScanned}건 감지`;
+      if (sFilter) sFilter.textContent = `${killedCount}건 관망/필터`;
+      if (sAnalyst) sAnalyst.textContent = `${Object.keys(window._topRankMap || {}).length}종목 채점`;
+      if (sExec) sExec.textContent = `${tradeLogs.length}건 체결`;
+      if (sRisk) sRisk.textContent = `${positions.length}종목 방어중`;
+      if (sLogger) sLogger.textContent = `Redis 영구저장`;
+
+      if (!item) return;
+      const tk = (item.ticker || '').toUpperCase();
+      const act = (item.action || 'HOLD').toUpperCase();
+      const reasonStr = item.reason || '';
+      const qScore = Number(item.quant_score ?? 60);
+      const nScore = Number(item.news_impact_score ?? 55);
+      const rsi = item.rsi != null ? Number(item.rsi) : 50.0;
+      const pct = Number(item.pct_change || 0);
+      const eqTier = item.equity_tier || 'B-Tier';
+      const rankScore = Number(item._rankScore ?? Math.round((qScore + nScore) / 2));
+
+      const pill = document.getElementById('grok-active-ticker-pill');
+      if (pill) {
+        pill.textContent = `분석 대상: $${tk} (${act} · ${rankScore}점)`;
+        pill.style.color = act === 'BUY' ? '#34d399' : (act === 'SELL' ? '#fb7185' : '#38bdf8');
+      }
+
+      // 6단계 파이프라인 활성 노드 강조
+      ['scout', 'filter', 'analyst', 'executor', 'risk', 'logger'].forEach(st => {
+        const el = document.getElementById(`grok-stage-${st}`);
+        if (el) el.classList.remove('stage-active');
+      });
+      const activeStage = act === 'BUY' ? 'executor' : (act === 'SELL' ? 'risk' : 'filter');
+      const activeEl = document.getElementById(`grok-stage-${activeStage}`);
+      if (activeEl) activeEl.classList.add('stage-active');
+      const scoutEl = document.getElementById('grok-stage-scout');
+      if (scoutEl) scoutEl.classList.add('stage-active');
+
+      // 8 HARD RULES 검증 체크리스트
+      const ma50Pass = !reasonStr.includes('MA50 하회');
+      const rsPass = !/QQQ대비\s*-[1-9]/.test(reasonStr);
+      const rsiPass = rsi < 66.0;
+      const pumpPass = pct > -1.0 && pct < 7.0;
+      const newsPass = nScore >= 72;
+      const quantPass = qScore >= 76;
+      const eqPass = eqTier.includes('S-Tier') || eqTier.includes('A-Tier');
+      const pmPass = act === 'BUY';
+
+      const rules = [
+        { label: '50일선 정배열 추세 (MA50)', ok: ma50Pass, val: ma50Pass ? '정배열 PASS' : '하회 KILL' },
+        { label: '나스닥(QQQ) 대비 상대강도', ok: rsPass, val: rsPass ? '주도주 PASS' : '소외주 KILL' },
+        { label: 'RSI 과매수 차단 (< 66)', ok: rsiPass, val: `RSI ${rsi.toFixed(1)}` },
+        { label: '당일 급등·급락 선반영 필터', ok: pumpPass, val: `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%` },
+        { label: '뉴스 호재 영향도 (≥ 72점)', ok: newsPass, val: `${nScore}점` },
+        { label: '종합 퀀트 알파 (≥ 76점)', ok: quantPass, val: `${qScore}점` },
+        { label: '자기자본·FCF 해자 등급', ok: eqPass, val: eqTier },
+        { label: '5팀 위원회 PM 최종 승인', ok: pmPass, val: pmPass ? 'APPROVE → 체결' : 'HOLD (관망)' }
+      ];
+
+      const passCnt = rules.filter(r => r.ok).length;
+      const verdictEl = document.getElementById('grok-filter-verdict');
+      if (verdictEl) {
+        verdictEl.textContent = pmPass ? `PASSED (${passCnt}/8) → EXECUTOR` : `FILTERED (${passCnt}/8) → HOLD`;
+        verdictEl.style.color = pmPass ? '#34d399' : '#fbbf24';
+      }
+
+      const rulesBox = document.getElementById('grok-rules-list');
+      if (rulesBox) {
+        rulesBox.innerHTML = rules.map(r => `
+          <div class="grok-rule-row">
+            <span style="color:${r.ok ? '#e2e8f0' : '#94a3b8'};">${r.ok ? '✅' : '❌'} ${r.label}</span>
+            <span style="color:${r.ok ? '#34d399' : '#fb7185'}; font-weight:700;">${r.val}</span>
+          </div>
+        `).join('');
+      }
+
+      // ANALYST SCORE 0-100 세부 막대 + 원형 SVG 게이지
+      const eqScore = eqTier.includes('S-Tier') ? 96 : (eqTier.includes('A-Tier') ? 84 : 62);
+      const rsiScore = Math.max(20, Math.min(100, Math.round(100 - Math.abs(rsi - 48) * 1.6)));
+      const momScore = Math.max(15, Math.min(100, Math.round(68 + pct * 6)));
+      const bars = [
+        { name: '퀀트 지표', val: qScore, col: '#38bdf8' },
+        { name: '뉴스 영향도', val: nScore, col: '#a78bfa' },
+        { name: '자본 해자', val: eqScore, col: '#34d399' },
+        { name: 'RSI 안정성', val: rsiScore, col: '#fbbf24' },
+        { name: '가격 모멘텀', val: momScore, col: '#60a5fa' }
+      ];
+      const barsBox = document.getElementById('grok-score-bars');
+      if (barsBox) {
+        barsBox.innerHTML = bars.map(b => `
+          <div class="grok-bar-row">
+            <span style="color:#94a3b8;">${b.name}</span>
+            <div class="grok-bar-track"><div class="grok-bar-fill" style="width:${Math.max(5, Math.min(100, b.val))}%; background:${b.col};"></div></div>
+            <span style="text-align:right; color:#f8fafc; font-weight:700;">${b.val}</span>
+          </div>
+        `).join('');
+      }
+
+      const ringBox = document.getElementById('grok-score-ring');
+      if (ringBox) {
+        const rad = 42, circ = 2 * Math.PI * rad;
+        const dashOff = circ * (1 - Math.max(0, Math.min(100, rankScore)) / 100);
+        const ringCol = rankScore >= 80 ? '#34d399' : (rankScore >= 65 ? '#38bdf8' : '#fbbf24');
+        ringBox.innerHTML = `
+          <svg width="108" height="108" viewBox="0 0 108 108">
+            <circle cx="54" cy="54" r="${rad}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+            <circle cx="54" cy="54" r="${rad}" fill="none" stroke="${ringCol}" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}" transform="rotate(-90 54 54)"/>
+            <text x="54" y="53" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="22" font-weight="800">${rankScore}</text>
+            <text x="54" y="69" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9.5">FINAL SCORE</text>
+          </svg>
+        `;
+      }
+      const handoffEl = document.getElementById('grok-analyst-handoff');
+      if (handoffEl) {
+        handoffEl.textContent = rankScore >= 75 ? `${rankScore} ≥ 75 → EXECUTOR 진입권` : `${rankScore} < 75 → 관망 대기`;
+        handoffEl.style.color = rankScore >= 75 ? '#34d399' : '#94a3b8';
+      }
+    }
+
+    function renderGrokEquityAndQuantStats(data) {
+      if (!data) return;
+      const rate = data.usdKrwRate || 1350.0;
+      const initialKrw = data.initialCapitalKrw || 20000000;
+      const totalAssetKrw = data.totalAssetKrw || initialKrw;
+      const totalReturnRate = Number(data.totalReturnRate || 0);
+      const totalPnlUsd = Number(data.totalPnlUsd || 0);
+      const snapshots = data.dailySnapshots || [];
+      const tradeLogs = data.tradeLogs || [];
+
+      const hdr = document.getElementById('grok-equity-header-val');
+      if (hdr) {
+        hdr.textContent = `${formatKrw(totalAssetKrw)} (${totalReturnRate >= 0 ? '+' : ''}${totalReturnRate.toFixed(2)}%)`;
+        hdr.style.color = totalReturnRate >= 0 ? '#34d399' : '#fb7185';
+      }
+      const bigKrw = document.getElementById('grok-eq-big-krw');
+      if (bigKrw) bigKrw.textContent = formatKrw(totalAssetKrw);
+      const pctEl = document.getElementById('grok-eq-pnl-pct');
+      if (pctEl) {
+        pctEl.textContent = `${totalReturnRate >= 0 ? '+' : ''}${totalReturnRate.toFixed(2)}%`;
+        pctEl.className = totalReturnRate >= 0 ? 'profit-positive' : 'profit-negative';
+      }
+      const usdEl = document.getElementById('grok-eq-pnl-usd');
+      if (usdEl) usdEl.textContent = `${totalPnlUsd >= 0 ? '+' : ''}${formatUsd(totalPnlUsd)}`;
+
+      // QuantStats 계산 (승률, 최고수익, 최대손실, 최대낙폭 MDD)
+      const sells = tradeLogs.filter(l => l.action === 'SELL');
+      const wins = sells.filter(l => Number(l.realizedPnl || 0) >= 0);
+      const winRate = sells.length > 0 ? (wins.length / sells.length) * 100 : null;
+      let bestUsd = null, worstUsd = null;
+      sells.forEach(s => {
+        const v = Number(s.realizedPnl || 0);
+        if (bestUsd === null || v > bestUsd) bestUsd = v;
+        if (worstUsd === null || v < worstUsd) worstUsd = v;
+      });
+
+      const eqSeries = [...snapshots].reverse().map(s => ({
+        date: s.date,
+        val: Number(s.totalAssetKrw || initialKrw)
+      }));
+      if (eqSeries.length === 0) {
+        eqSeries.push({ date: '원금', val: initialKrw }, { date: '현재', val: totalAssetKrw });
+      } else if (eqSeries.length === 1) {
+        eqSeries.unshift({ date: '시작', val: initialKrw });
+      }
+
+      let peak = eqSeries[0].val, maxDd = 0;
+      eqSeries.forEach(pt => {
+        if (pt.val > peak) peak = pt.val;
+        const dd = peak > 0 ? ((pt.val - peak) / peak) * 100 : 0;
+        if (dd < maxDd) maxDd = dd;
+      });
+
+      const qsWin = document.getElementById('qs-winrate');
+      if (qsWin) qsWin.textContent = winRate != null ? `${winRate.toFixed(1)}% (${wins.length}W/${sells.length - wins.length}L)` : '집계중';
+      const qsBest = document.getElementById('qs-best');
+      if (qsBest) qsBest.textContent = bestUsd != null ? `+${formatUsd(Math.max(0, bestUsd))}` : '-';
+      const qsWorst = document.getElementById('qs-worst');
+      if (qsWorst) qsWorst.textContent = worstUsd != null ? formatUsd(worstUsd) : '-';
+      const qsMdd = document.getElementById('qs-mdd');
+      if (qsMdd) qsMdd.textContent = `${maxDd.toFixed(2)}%`;
+
+      // SVG Equity Curve 렌더링
+      const chartBox = document.getElementById('grok-equity-chart-box');
+      if (chartBox) {
+        const W = 560, H = 185, padL = 12, padR = 12, padT = 18, padB = 24;
+        const vals = eqSeries.map(p => p.val).concat([initialKrw]);
+        const minV = Math.min(...vals) * 0.998;
+        const maxV = Math.max(...vals) * 1.002;
+        const span = Math.max(10000, maxV - minV);
+        const toX = (i) => padL + (i / Math.max(1, eqSeries.length - 1)) * (W - padL - padR);
+        const toY = (v) => padT + (1 - (v - minV) / span) * (H - padT - padB);
+
+        const baseLineY = toY(initialKrw);
+        const pts = eqSeries.map((p, i) => `${toX(i).toFixed(1)},${toY(p.val).toFixed(1)}`).join(' ');
+        const areaPts = `${toX(0).toFixed(1)},${H - padB} ${pts} ${toX(eqSeries.length - 1).toFixed(1)},${H - padB}`;
+        const lastPt = eqSeries[eqSeries.length - 1];
+        const up = lastPt.val >= initialKrw;
+        const lineCol = up ? '#34d399' : '#fb7185';
+
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="eqAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${lineCol}" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="${lineCol}" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${baseLineY.toFixed(1)}" x2="${W - padR}" y2="${baseLineY.toFixed(1)}" stroke="rgba(148,163,184,0.4)" stroke-dasharray="4 4" stroke-width="1"/>
+            <text x="${W - padR - 2}" y="${(baseLineY - 4).toFixed(1)}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono" font-size="10">원금 ₩20,000,000</text>
+            <polygon points="${areaPts}" fill="url(#eqAreaGrad)"/>
+            <polyline points="${pts}" fill="none" stroke="${lineCol}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="${toX(eqSeries.length - 1).toFixed(1)}" cy="${toY(lastPt.val).toFixed(1)}" r="4.5" fill="#ffffff" stroke="${lineCol}" stroke-width="2.5"/>
+            <text x="${padL}" y="${H - 6}" fill="#64748b" font-family="JetBrains Mono" font-size="10">${eqSeries[0].date}</text>
+            <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">${lastPt.date} · ${formatKrw(lastPt.val)}</text>
+          </svg>
+        `;
+      }
+
+      // $ tail -f trading.log 렌더링 (최근 체결 + 최신 AI 판단 스트림)
+      const tailBox = document.getElementById('grok-tail-log-box');
+      const tailCnt = document.getElementById('grok-tail-line-cnt');
+      if (tailBox) {
+        const lines = [];
+        tradeLogs.slice(0, 8).forEach(t => {
+          const isBuy = t.action === 'BUY';
+          const pnl = Number(t.realizedPnl || 0);
+          const tag = isBuy ? 'ENTER' : (pnl >= 0 ? 'WIN' : 'LOSS');
+          const col = isBuy ? '#38bdf8' : (pnl >= 0 ? '#34d399' : '#fb7185');
+          const timeS = (t.timestamp || '').toString().slice(11, 19) || '';
+          const pnlS = !isBuy ? ` ${pnl >= 0 ? '+' : ''}${formatUsd(pnl)}` : '';
+          lines.push(`<div><span style="color:#64748b;">${timeS}</span> <strong style="color:${col};">${tag.padEnd(5)}</strong> <span style="color:#fff;">$${t.ticker}</span> ${t.quantity}주 @ ${formatUsd(t.price)}<span style="color:${col};">${pnlS}</span></div>`);
+        });
+        (window._latestAnalysisLogsSample || []).slice(0, 6).forEach(l => {
+          const act = (l.action || 'HOLD').toUpperCase();
+          const tag = act === 'BUY' ? 'SCORE' : (act === 'SELL' ? 'ALERT' : 'KILL');
+          const col = act === 'BUY' ? '#a78bfa' : (act === 'SELL' ? '#fb7185' : '#fbbf24');
+          lines.push(`<div><span style="color:#64748b;">${(l.time || '').slice(0, 8)}</span> <strong style="color:${col};">${tag.padEnd(5)}</strong> <span style="color:#e2e8f0;">$${l.ticker}</span> 퀀트${l.quant_score ?? '-'} · 뉴스${l.news_impact_score ?? '-'} (${act})</div>`);
+        });
+        if (tailCnt) tailCnt.textContent = `lines: ${lines.length}`;
+        tailBox.innerHTML = lines.length > 0 ? lines.join('') : '<div style="color:#64748b;">대기 중...</div>';
+      }
+    }
+
+    // renderDailySnapshotTable 호출 시 커맨드센터 미니 일별 장부, 스파크라인, Grok Equity/QuantStats 동시 동기화
     const _origRenderDailySnapshotTable = renderDailySnapshotTable;
     renderDailySnapshotTable = function(snapshots) {
       _origRenderDailySnapshotTable(snapshots);
       try { renderCmdDailyAndSparkline(snapshots); } catch (e) {}
+      try { if (window.lastDashboardData) renderGrokEquityAndQuantStats(window.lastDashboardData); } catch (e) {}
     };
 
     // ==========================================
@@ -5636,6 +6159,11 @@
       ranked.forEach(item => { window._topRankMap[item.ticker.toUpperCase()] = item; });
 
       // 1. TOP 20 매수 유력 순위 렌더링 (크로스-패널 빔 타겟 data-ticker 부여)
+      window._latestAnalysisLogsCount = logs.length;
+      window._latestAnalysisLogsSample = logs.slice(0, 12);
+      if (ranked.length > 0) {
+        try { renderGrokPipelinePanel(cosmicActiveScanTicker || ranked[0].ticker.toUpperCase()); } catch (e) {}
+      }
       const rankEl = document.getElementById('cmd-top-rank-list');
       if (rankEl) {
         if (ranked.length === 0) {
@@ -6461,6 +6989,7 @@
       if (!ticker) return;
       cosmicActiveScanTicker = ticker.toUpperCase();
       highlightTopRankRow(cosmicActiveScanTicker);
+      try { renderGrokPipelinePanel(cosmicActiveScanTicker); } catch (e) {}
     }
 
     function highlightTopRankRow(ticker) {
@@ -6490,6 +7019,7 @@
         cosmicActiveScanTicker = rows[cosmicScanIdx].dataset.ticker;
       }
       highlightTopRankRow(cosmicActiveScanTicker);
+      try { renderGrokPipelinePanel(cosmicActiveScanTicker); } catch (e) {}
       const item = (window._topRankMap || {})[cosmicActiveScanTicker];
       const statusEl = document.getElementById('cosmos-scan-status');
       if (statusEl && item) {
