@@ -2272,8 +2272,80 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
       min-width: 0;
       resize: vertical;
-      overflow: auto;
+      overflow: hidden;
       position: relative;
+    }
+
+    /* 다크 커스텀 스크롤바 (흰색 기본 스크롤바 제거) */
+    .term-panel *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .term-panel *::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 4px;
+    }
+    .term-panel *::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.45);
+      border-radius: 4px;
+    }
+    .term-panel *::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.7);
+    }
+
+    /* 빠른 기업 점수 검색창 */
+    .quick-stock-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 8px;
+      padding: 4px 10px;
+      gap: 6px;
+      min-width: 240px;
+    }
+    .quick-stock-search-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      width: 195px;
+    }
+    .quick-stock-search-input::placeholder {
+      color: #64748b;
+    }
+    .quick-stock-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      min-width: 320px;
+      background: #0b1120;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+      z-index: 9000;
+      display: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .quick-stock-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.14s ease;
+    }
+    .quick-stock-item:hover {
+      background: rgba(56, 189, 248, 0.16);
     }
 
     .term-panel.size-compact {
@@ -2434,19 +2506,23 @@
     .cosmos-stage {
       position: relative;
       width: 100%;
-      height: calc(100vh - 245px);
-      min-height: 480px;
+      flex: 1;
+      min-height: 320px;
       border-radius: 12px;
       overflow: hidden;
       background: radial-gradient(circle at 50% 50%, rgba(30, 27, 75, 0.78) 0%, rgba(4, 7, 16, 0.99) 74%);
       border: 1px solid rgba(99, 102, 241, 0.32);
-      transition: height 0.22s ease;
       cursor: grab;
       touch-action: pan-y;
     }
 
+    #widget-panel-cosmos,
+    #widget-panel-toprank {
+      height: calc(100vh - 175px);
+      min-height: 460px;
+    }
+
     .cosmos-stage.expanded {
-      height: calc(100vh - 185px);
       min-height: 580px;
     }
 
@@ -2898,7 +2974,7 @@
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1208.2</span>
+          <span>🏷️ v1208.3</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2934,7 +3010,17 @@
           <button class="widget-toggle-chip" data-widget="earnings" onclick="toggleCmdWidget('earnings')">🏆 최신실적</button>
           <button class="widget-toggle-chip" data-widget="journey" onclick="toggleCmdWidget('journey')">📊 종목타임라인</button>
         </div>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <!-- 🔍 실시간 기업 점수 빠른 검색 -->
+          <div class="quick-stock-search-wrap">
+            <span style="font-size: 13px;">🔍</span>
+            <input type="text" id="quick-stock-search-input" class="quick-stock-search-input"
+                   placeholder="기업 점수 조회 (예: 테슬라, NVDA, 애플...)"
+                   oninput="onQuickStockSearch(this.value)"
+                   onfocus="onQuickStockSearch(this.value)"
+                   onkeydown="if(event.key==='Enter'){ selectFirstQuickStockResult(); }">
+            <div id="quick-stock-dropdown" class="quick-stock-dropdown"></div>
+          </div>
           <button class="term-link-btn" style="background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7;" onclick="applyWidgetPreset('CORE')">🌌 기본 (핵심 뷰)</button>
           <button class="term-link-btn" onclick="applyWidgetPreset('ALL')">전체 켜기</button>
           <button class="term-link-btn" style="background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.4); color: #fbbf24;" onclick="resetAllWidgetSizes()" title="드래그·확대로 조절한 위젯 크기를 기본값으로 복원">📐 크기 초기화</button>
@@ -2997,7 +3083,7 @@
               <button class="term-hide-btn" onclick="toggleCmdWidget('toprank')" title="위젯 숨기기">✕</button>
             </div>
           </div>
-          <div id="cmd-top-rank-list" style="overflow-y: auto; max-height: calc(100vh - 205px); padding-right: 2px;">
+          <div id="cmd-top-rank-list" style="flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px;">
             <div style="color: #64748b; font-size: 12px; text-align: center; padding: 36px 0;">AI 매수 우선순위 TOP 20 계산 중...</div>
           </div>
         </div>
@@ -6109,7 +6195,8 @@
       if (cosmicResizeFn) setTimeout(cosmicResizeFn, 120);
     }
 
-    // 드래그로 크기 조절 완료 시 자동 저장 + 3D 캔버스 자동 리사이즈
+    // 드래그로 크기 조절 시 같은 줄(Row)의 옆 패널도 함께 실시간 연동 + 3D 캔버스 자동 리사이즈
+    let _syncingRowHeight = false;
     window.addEventListener('mouseup', () => { saveWidgetSizes(); });
     if (typeof ResizeObserver !== 'undefined') {
       setTimeout(() => {
@@ -6117,9 +6204,120 @@
         if (stage) {
           new ResizeObserver(() => { if (cosmicResizeFn) cosmicResizeFn(); }).observe(stage);
         }
+        // 같은 행(.cmd-grid-hero, .cmd-grid-2, .cmd-grid-3) 안의 패널 중 하나를 늘리거나 줄이면 형제 패널도 동기화!
+        const rowResizeObserver = new ResizeObserver((entries) => {
+          if (_syncingRowHeight) return;
+          for (const entry of entries) {
+            const el = entry.target;
+            if (!el.style.height) continue;
+            const parent = el.parentElement;
+            if (!parent) continue;
+            if (parent.classList.contains('cmd-grid-hero') || parent.classList.contains('cmd-grid-2') || parent.classList.contains('cmd-grid-3')) {
+              const targetH = el.style.height;
+              _syncingRowHeight = true;
+              Array.from(parent.children).forEach(sib => {
+                if (sib !== el && sib.classList.contains('term-panel') && sib.style.display !== 'none') {
+                  sib.style.height = targetH;
+                }
+              });
+              setTimeout(() => {
+                _syncingRowHeight = false;
+                if (cosmicResizeFn) cosmicResizeFn();
+              }, 30);
+            }
+          }
+        });
+        document.querySelectorAll('.cmd-grid-hero > .term-panel, .cmd-grid-2 > .term-panel, .cmd-grid-3 > .term-panel').forEach(p => {
+          rowResizeObserver.observe(p);
+        });
         restoreWidgetSizes();
       }, 300);
     }
+
+    // ==========================================
+    // 🔍 실시간 기업 점수·상태 빠른 검색 (한글/영문 티커 즉시 조회)
+    // ==========================================
+    let _quickSearchMatches = [];
+
+    function onQuickStockSearch(rawQuery) {
+      const dd = document.getElementById('quick-stock-dropdown');
+      if (!dd) return;
+      const q = (rawQuery || '').trim().toLowerCase();
+      if (!q) {
+        dd.style.display = 'none';
+        _quickSearchMatches = [];
+        return;
+      }
+
+      const allRanked = Object.values(window._topRankMap || {}).sort((a, b) => (b._rankScore || 0) - (a._rankScore || 0));
+      const rankIndexMap = {};
+      allRanked.forEach((it, idx) => { rankIndexMap[(it.ticker || '').toUpperCase()] = idx + 1; });
+
+      const matches = allRanked.filter(item => {
+        const tk = (item.ticker || '').toLowerCase();
+        const sn = (item.stock_name || item.stockName || '').toLowerCase();
+        const disp = getStockDisplayName(item.ticker, item.stock_name || item.stockName).toLowerCase();
+        return tk.includes(q) || sn.includes(q) || disp.includes(q);
+      }).slice(0, 8);
+
+      _quickSearchMatches = matches;
+
+      if (matches.length === 0) {
+        dd.innerHTML = `<div style="padding:12px; text-align:center; color:#94a3b8; font-size:12px;">'${rawQuery}'에 대한 최근 AI 분석 기록이 없습니다.</div>`;
+        dd.style.display = 'block';
+        return;
+      }
+
+      dd.innerHTML = matches.map(item => {
+        const tk = (item.ticker || '').toUpperCase();
+        const disp = getStockDisplayName(tk, item.stock_name || item.stockName);
+        const act = (item.action || 'HOLD').toUpperCase();
+        const actCol = act === 'BUY' ? '#34d399' : (act === 'SELL' ? '#fb7185' : '#fbbf24');
+        const rk = rankIndexMap[tk] || '-';
+        return `
+          <div class="quick-stock-item" onclick="inspectSearchedStock('${tk}')">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="ticker-badge" style="font-size:11px; padding:2px 6px;">${tk}</span>
+                <strong style="color:#f8fafc; font-size:12.5px;">${disp.split(' (')[0]}</strong>
+                <span style="font-family:var(--font-mono); font-size:10.5px; color:${actCol}; font-weight:800;">${act}</span>
+                ${item._isHeld ? '<span style="font-size:10px; color:#38bdf8;">📌보유중</span>' : ''}
+              </div>
+              <div style="font-size:10.5px; color:#94a3b8; font-family:var(--font-mono); margin-top:2px;">
+                전체 ${rk}위 · 퀀트 ${item.quant_score ?? '-'}점 · 뉴스 ${item.news_impact_score ?? '-'}점 · RSI ${item.rsi != null ? Number(item.rsi).toFixed(1) : '-'}
+              </div>
+            </div>
+            <div style="text-align:right; font-family:var(--font-mono);">
+              <div style="font-size:14px; font-weight:800; color:#fde047;">${item._rankScore}점</div>
+              <div style="font-size:10px; color:#38bdf8;">상세 보기 ➔</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      dd.style.display = 'block';
+    }
+
+    function selectFirstQuickStockResult() {
+      if (_quickSearchMatches.length > 0) {
+        inspectSearchedStock(_quickSearchMatches[0].ticker.toUpperCase());
+      }
+    }
+
+    function inspectSearchedStock(ticker) {
+      const dd = document.getElementById('quick-stock-dropdown');
+      if (dd) dd.style.display = 'none';
+      focusCosmicTicker(ticker);
+      try { renderGrokPipelinePanel(ticker); } catch (e) {}
+      openTopRankDetailModal(ticker);
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.quick-stock-search-wrap');
+      const dd = document.getElementById('quick-stock-dropdown');
+      if (dd && wrap && !wrap.contains(e.target)) {
+        dd.style.display = 'none';
+      }
+    });
 
     // renderDailySnapshotTable 호출 시 커맨드센터 미니 일별 장부, 스파크라인, Grok Equity/QuantStats 동시 동기화
     const _origRenderDailySnapshotTable = renderDailySnapshotTable;
