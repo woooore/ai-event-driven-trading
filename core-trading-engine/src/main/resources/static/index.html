@@ -2271,6 +2271,22 @@
       flex-direction: column;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
       min-width: 0;
+      resize: vertical;
+      overflow: auto;
+      position: relative;
+    }
+
+    .term-panel.size-compact {
+      max-height: 280px;
+    }
+
+    .term-panel.size-wide {
+      grid-column: 1 / -1 !important;
+    }
+
+    .term-panel::-webkit-resizer {
+      background: linear-gradient(135deg, transparent 50%, rgba(56, 189, 248, 0.75) 50%);
+      border-radius: 0 0 8px 0;
     }
 
     .term-panel-header {
@@ -2882,7 +2898,7 @@
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1208.1</span>
+          <span>🏷️ v1208.2</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2918,9 +2934,10 @@
           <button class="widget-toggle-chip" data-widget="earnings" onclick="toggleCmdWidget('earnings')">🏆 최신실적</button>
           <button class="widget-toggle-chip" data-widget="journey" onclick="toggleCmdWidget('journey')">📊 종목타임라인</button>
         </div>
-        <div style="display: flex; gap: 6px;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button class="term-link-btn" style="background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7;" onclick="applyWidgetPreset('CORE')">🌌 기본 (핵심 뷰)</button>
           <button class="term-link-btn" onclick="applyWidgetPreset('ALL')">전체 켜기</button>
+          <button class="term-link-btn" style="background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.4); color: #fbbf24;" onclick="resetAllWidgetSizes()" title="드래그·확대로 조절한 위젯 크기를 기본값으로 복원">📐 크기 초기화</button>
         </div>
       </div>
 
@@ -2931,7 +2948,7 @@
           <div class="term-panel-header" style="flex-wrap: wrap;">
             <div class="term-panel-title">
               <span class="term-dot" style="background:#38bdf8; box-shadow:0 0 10px #38bdf8;"></span>
-              DEEP SPACE QUANT // AI 실시간 탐색 뷰 (클릭 시 상세 · 휠 줌 · 드래그 회전)
+              🌌 AI 실시간 탐색 뷰 (DEEP SPACE · 클릭 상세 · 휠 줌 · 드래그 회전)
             </div>
             <div class="term-panel-actions" style="flex-wrap: wrap;">
               <button class="term-link-btn" id="btn-3d-mode-orbit" style="background: rgba(56,189,248,0.28); border-color: #38bdf8; color: #fff;" onclick="setCosmicVisualMode('ORBIT')">🪐 오비탈</button>
@@ -2972,10 +2989,11 @@
           <div class="term-panel-header">
             <div class="term-panel-title">
               <span class="term-dot" style="background:#fde047; box-shadow:0 0 10px #fde047;"></span>
-              TOP BUY PRIORITY // 지금 가장 매수 유력 TOP 20
+              🔥 지금 가장 매수 유력 TOP 20 순위 (TOP BUY PRIORITY)
             </div>
             <div class="term-panel-actions">
               <span style="font-size: 10.5px; color: #94a3b8; font-family: var(--font-mono);">클릭 시 근거 상세</span>
+              <button class="term-link-btn" onclick="toggleWidgetWide('toprank')" title="가로 넓게/보통 전환">⤢ 너비</button>
               <button class="term-hide-btn" onclick="toggleCmdWidget('toprank')" title="위젯 숨기기">✕</button>
             </div>
           </div>
@@ -2990,10 +3008,11 @@
         <div class="term-panel-header">
           <div class="term-panel-title">
             <span class="term-dot" style="background:#34d399; box-shadow:0 0 10px #34d399;"></span>
-            LIVE FLOW · 6-AGENT HARD HANDOFFS · 매매법 8대 필터 & 실시간 채점
+            ⚡ 실시간 6단계 AI 매매 파이프라인 · 8대 필터 룰 &amp; 채점 (LIVE FLOW)
           </div>
           <div class="term-panel-actions">
             <span id="grok-active-ticker-pill" class="term-live-tag" style="background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: #38bdf8;">대상: 스캔중</span>
+            <button class="term-link-btn" onclick="cycleWidgetHeight('pipeline')" title="위젯 높이 조절 (축소/보통/크게)">↕ 크기</button>
             <button class="term-hide-btn" onclick="toggleCmdWidget('pipeline')" title="위젯 숨기기">✕</button>
           </div>
         </div>
@@ -3002,32 +3021,32 @@
         <div class="grok-flow-strip">
           <div class="grok-stage-node stage-active" id="grok-stage-scout">
             <div class="grok-stage-icon" style="border-color: rgba(56,189,248,0.5); color: #38bdf8;">🔍</div>
-            <div class="grok-stage-name">1. SCOUT</div>
+            <div class="grok-stage-name">1. 탐색 (SCOUT)</div>
             <div class="grok-stage-sub" id="grok-cnt-scout">실시간 뉴스 스캔</div>
           </div>
           <div class="grok-stage-node" id="grok-stage-filter">
             <div class="grok-stage-icon" style="border-color: rgba(244,63,94,0.5); color: #fb7185;">🔻</div>
-            <div class="grok-stage-name">2. FILTER</div>
+            <div class="grok-stage-name">2. 필터링 (FILTER)</div>
             <div class="grok-stage-sub" id="grok-cnt-filter">8대 룰 엄격 필터</div>
           </div>
           <div class="grok-stage-node" id="grok-stage-analyst">
             <div class="grok-stage-icon" style="border-color: rgba(167,139,250,0.5); color: #a78bfa;">📊</div>
-            <div class="grok-stage-name">3. ANALYST</div>
+            <div class="grok-stage-name">3. 점수분석 (ANALYST)</div>
             <div class="grok-stage-sub" id="grok-cnt-analyst">0~100 종합 채점</div>
           </div>
           <div class="grok-stage-node" id="grok-stage-executor">
             <div class="grok-stage-icon" style="border-color: rgba(16,185,129,0.5); color: #34d399;">⚡</div>
-            <div class="grok-stage-name">4. EXECUTOR</div>
+            <div class="grok-stage-name">4. 자동체결 (EXECUTOR)</div>
             <div class="grok-stage-sub" id="grok-cnt-executor">22:30~06:00 집행</div>
           </div>
           <div class="grok-stage-node" id="grok-stage-risk">
             <div class="grok-stage-icon" style="border-color: rgba(251,191,36,0.5); color: #fbbf24;">🛡️</div>
-            <div class="grok-stage-name">5. RISK</div>
+            <div class="grok-stage-name">5. 리스크방어 (RISK)</div>
             <div class="grok-stage-sub" id="grok-cnt-risk">본절·트레일·손절</div>
           </div>
           <div class="grok-stage-node" id="grok-stage-logger">
             <div class="grok-stage-icon" style="border-color: rgba(96,165,250,0.5); color: #60a5fa;">📝</div>
-            <div class="grok-stage-name">6. LOGGER</div>
+            <div class="grok-stage-name">6. 영구기록 (LOGGER)</div>
             <div class="grok-stage-sub" id="grok-cnt-logger">Redis 영구 기록</div>
           </div>
         </div>
@@ -3036,8 +3055,8 @@
         <div class="grok-split-2">
           <div class="grok-sub-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-family:var(--font-mono); font-size:11px;">
-              <span style="color:#94a3b8; font-weight:800;">FILTER · 8 HARD RULES (현재 종목 검증)</span>
-              <span id="grok-filter-verdict" style="color:#34d399; font-weight:800;">CHECKING</span>
+              <span style="color:#94a3b8; font-weight:800;">필터 · 8대 필수 매매 룰 (FILTER · 8 RULES)</span>
+              <span id="grok-filter-verdict" style="color:#34d399; font-weight:800;">검증 중</span>
             </div>
             <div id="grok-rules-list">
               <div style="color:#64748b; font-size:11.5px; padding:14px 0; text-align:center;">종목 데이터 동기화 중...</div>
@@ -3046,8 +3065,8 @@
 
           <div class="grok-sub-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:var(--font-mono); font-size:11px;">
-              <span style="color:#94a3b8; font-weight:800;">ANALYST · SCORE 0-100 (세부 점수 분해)</span>
-              <span id="grok-analyst-handoff" style="color:#a5b4fc; font-weight:800;">75+ → EXECUTOR</span>
+              <span style="color:#94a3b8; font-weight:800;">애널리스트 · 100점 채점 분해 (ANALYST SCORE)</span>
+              <span id="grok-analyst-handoff" style="color:#a5b4fc; font-weight:800;">75점 이상 → 자동체결</span>
             </div>
             <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
               <div id="grok-score-bars" style="flex:1; min-width:200px;"></div>
@@ -3062,10 +3081,11 @@
         <div class="term-panel-header">
           <div class="term-panel-title">
             <span class="term-dot" style="background:#38bdf8; box-shadow:0 0 10px #38bdf8;"></span>
-            EQUITY CURVE · QUANTSTATS PERFORMANCE &amp; LIVE TERMINAL LOG
+            📈 나의 현재 자산 그래프 · 성과 분석(QuantStats) &amp; 실시간 터미널 로그
           </div>
           <div class="term-panel-actions">
             <span id="grok-equity-header-val" style="font-family:var(--font-mono); font-size:12px; font-weight:800; color:#34d399;">₩20,000,000 (+0.00%)</span>
+            <button class="term-link-btn" onclick="cycleWidgetHeight('equity')" title="위젯 높이 조절 (축소/보통/크게)">↕ 크기</button>
             <button class="term-hide-btn" onclick="toggleCmdWidget('equity')" title="위젯 숨기기">✕</button>
           </div>
         </div>
@@ -3075,7 +3095,7 @@
           <div class="grok-sub-box">
             <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; font-family:var(--font-mono);">
               <div>
-                <div style="font-size:10.5px; color:#64748b;">MY PORTFOLIO EQUITY CURVE (원금 ₩20,000,000 기준)</div>
+                <div style="font-size:10.5px; color:#64748b;">나의 총 평가자산 추이 (EQUITY CURVE · 원금 ₩20,000,000 기준)</div>
                 <div id="grok-eq-big-krw" style="font-size:20px; font-weight:800; color:#f8fafc; margin-top:2px;">₩20,000,000</div>
               </div>
               <div style="text-align:right;">
@@ -3097,8 +3117,8 @@
           <!-- 우: $ tail -f trading.log 실시간 터미널 로그 -->
           <div class="grok-sub-box" style="display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-family:var(--font-mono); font-size:11px;">
-              <span style="color:#34d399; font-weight:800;">$ tail -f trading.log</span>
-              <span id="grok-tail-line-cnt" style="color:#64748b;">live stream</span>
+              <span style="color:#34d399; font-weight:800;">📜 실시간 매매·판단 로그 ($ tail -f trading.log)</span>
+              <span id="grok-tail-line-cnt" style="color:#64748b;">실시간 스트림</span>
             </div>
             <div class="grok-tail-log" id="grok-tail-log-box" style="flex:1; max-height:270px;">
               <div style="color:#64748b;">실시간 AI 판단 &amp; 체결 스트림 대기 중...</div>
@@ -5838,20 +5858,20 @@
       const pmPass = act === 'BUY';
 
       const rules = [
-        { label: '50일선 정배열 추세 (MA50)', ok: ma50Pass, val: ma50Pass ? '정배열 PASS' : '하회 KILL' },
-        { label: '나스닥(QQQ) 대비 상대강도', ok: rsPass, val: rsPass ? '주도주 PASS' : '소외주 KILL' },
+        { label: '50일선 정배열 추세 (MA50)', ok: ma50Pass, val: ma50Pass ? '정배열 통과' : '하회 탈락' },
+        { label: '나스닥(QQQ) 대비 상대강도', ok: rsPass, val: rsPass ? '주도주 통과' : '소외주 탈락' },
         { label: 'RSI 과매수 차단 (< 66)', ok: rsiPass, val: `RSI ${rsi.toFixed(1)}` },
         { label: '당일 급등·급락 선반영 필터', ok: pumpPass, val: `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%` },
         { label: '뉴스 호재 영향도 (≥ 72점)', ok: newsPass, val: `${nScore}점` },
         { label: '종합 퀀트 알파 (≥ 76점)', ok: quantPass, val: `${qScore}점` },
         { label: '자기자본·FCF 해자 등급', ok: eqPass, val: eqTier },
-        { label: '5팀 위원회 PM 최종 승인', ok: pmPass, val: pmPass ? 'APPROVE → 체결' : 'HOLD (관망)' }
+        { label: '5팀 위원회 PM 최종 승인', ok: pmPass, val: pmPass ? '승인(APPROVE) → 체결' : '관망(HOLD)' }
       ];
 
       const passCnt = rules.filter(r => r.ok).length;
       const verdictEl = document.getElementById('grok-filter-verdict');
       if (verdictEl) {
-        verdictEl.textContent = pmPass ? `PASSED (${passCnt}/8) → EXECUTOR` : `FILTERED (${passCnt}/8) → HOLD`;
+        verdictEl.textContent = pmPass ? `통과 (${passCnt}/8) → 자동체결` : `필터 보류 (${passCnt}/8) → 관망`;
         verdictEl.style.color = pmPass ? '#34d399' : '#fbbf24';
       }
 
@@ -5898,13 +5918,13 @@
             <circle cx="54" cy="54" r="${rad}" fill="none" stroke="${ringCol}" stroke-width="8" stroke-linecap="round"
                     stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}" transform="rotate(-90 54 54)"/>
             <text x="54" y="53" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="22" font-weight="800">${rankScore}</text>
-            <text x="54" y="69" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9.5">FINAL SCORE</text>
+            <text x="54" y="69" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9.5">종합점수</text>
           </svg>
         `;
       }
       const handoffEl = document.getElementById('grok-analyst-handoff');
       if (handoffEl) {
-        handoffEl.textContent = rankScore >= 75 ? `${rankScore} ≥ 75 → EXECUTOR 진입권` : `${rankScore} < 75 → 관망 대기`;
+        handoffEl.textContent = rankScore >= 75 ? `${rankScore}점 (≥75) → 자동체결 진입권` : `${rankScore}점 (<75) → 관망 대기`;
         handoffEl.style.color = rankScore >= 75 ? '#34d399' : '#94a3b8';
       }
     }
@@ -6008,7 +6028,7 @@
         `;
       }
 
-      // $ tail -f trading.log 렌더링 (최근 체결 + 최신 AI 판단 스트림)
+      // $ tail -f trading.log 렌더링 (최근 체결 + 최신 AI 판단 스트림 한글 병기)
       const tailBox = document.getElementById('grok-tail-log-box');
       const tailCnt = document.getElementById('grok-tail-line-cnt');
       if (tailBox) {
@@ -6016,21 +6036,89 @@
         tradeLogs.slice(0, 8).forEach(t => {
           const isBuy = t.action === 'BUY';
           const pnl = Number(t.realizedPnl || 0);
-          const tag = isBuy ? 'ENTER' : (pnl >= 0 ? 'WIN' : 'LOSS');
+          const tag = isBuy ? '매수(ENTER)' : (pnl >= 0 ? '익절(WIN)' : '손절(LOSS)');
           const col = isBuy ? '#38bdf8' : (pnl >= 0 ? '#34d399' : '#fb7185');
           const timeS = (t.timestamp || '').toString().slice(11, 19) || '';
           const pnlS = !isBuy ? ` ${pnl >= 0 ? '+' : ''}${formatUsd(pnl)}` : '';
-          lines.push(`<div><span style="color:#64748b;">${timeS}</span> <strong style="color:${col};">${tag.padEnd(5)}</strong> <span style="color:#fff;">$${t.ticker}</span> ${t.quantity}주 @ ${formatUsd(t.price)}<span style="color:${col};">${pnlS}</span></div>`);
+          lines.push(`<div><span style="color:#64748b;">${timeS}</span> <strong style="color:${col};">[${tag}]</strong> <span style="color:#fff;">$${t.ticker}</span> ${t.quantity}주 @ ${formatUsd(t.price)}<span style="color:${col};">${pnlS}</span></div>`);
         });
         (window._latestAnalysisLogsSample || []).slice(0, 6).forEach(l => {
           const act = (l.action || 'HOLD').toUpperCase();
-          const tag = act === 'BUY' ? 'SCORE' : (act === 'SELL' ? 'ALERT' : 'KILL');
+          const tag = act === 'BUY' ? '추천(SCORE)' : (act === 'SELL' ? '악재(ALERT)' : '보류(KILL)');
           const col = act === 'BUY' ? '#a78bfa' : (act === 'SELL' ? '#fb7185' : '#fbbf24');
-          lines.push(`<div><span style="color:#64748b;">${(l.time || '').slice(0, 8)}</span> <strong style="color:${col};">${tag.padEnd(5)}</strong> <span style="color:#e2e8f0;">$${l.ticker}</span> 퀀트${l.quant_score ?? '-'} · 뉴스${l.news_impact_score ?? '-'} (${act})</div>`);
+          lines.push(`<div><span style="color:#64748b;">${(l.time || '').slice(0, 8)}</span> <strong style="color:${col};">[${tag}]</strong> <span style="color:#e2e8f0;">$${l.ticker}</span> 퀀트${l.quant_score ?? '-'} · 뉴스${l.news_impact_score ?? '-'} (${act})</div>`);
         });
-        if (tailCnt) tailCnt.textContent = `lines: ${lines.length}`;
+        if (tailCnt) tailCnt.textContent = `기록 ${lines.length}건`;
         tailBox.innerHTML = lines.length > 0 ? lines.join('') : '<div style="color:#64748b;">대기 중...</div>';
       }
+    }
+
+    // ==========================================
+    // 📐 위젯 크기 자유 조절 (우측하단 드래그 + 1클릭 높이/너비 조절 + 브라우저 자동 저장)
+    // ==========================================
+    const WIDGET_SIZE_KEY = 'ai_quant_widget_sizes_v1';
+    const widgetHeightStep = {};
+
+    function saveWidgetSizes() {
+      const saved = {};
+      document.querySelectorAll('.term-panel[id^="widget-panel-"]').forEach(el => {
+        if (el.style.height) saved[el.id] = { h: el.style.height, wide: el.classList.contains('size-wide') };
+        else if (el.classList.contains('size-wide')) saved[el.id] = { wide: true };
+      });
+      try { localStorage.setItem(WIDGET_SIZE_KEY, JSON.stringify(saved)); } catch (e) {}
+    }
+
+    function restoreWidgetSizes() {
+      try {
+        const raw = localStorage.getItem(WIDGET_SIZE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        Object.keys(saved).forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (saved[id].h) el.style.height = saved[id].h;
+          if (saved[id].wide) el.classList.add('size-wide');
+        });
+      } catch (e) {}
+    }
+
+    function cycleWidgetHeight(key) {
+      const el = document.getElementById(`widget-panel-${key}`);
+      if (!el) return;
+      const steps = ['', '280px', '560px'];
+      const cur = ((widgetHeightStep[key] || 0) + 1) % steps.length;
+      widgetHeightStep[key] = cur;
+      el.style.height = steps[cur];
+      saveWidgetSizes();
+    }
+
+    function toggleWidgetWide(key) {
+      const el = document.getElementById(`widget-panel-${key}`);
+      if (!el) return;
+      el.classList.toggle('size-wide');
+      saveWidgetSizes();
+      if (cosmicResizeFn) setTimeout(cosmicResizeFn, 120);
+    }
+
+    function resetAllWidgetSizes() {
+      document.querySelectorAll('.term-panel[id^="widget-panel-"]').forEach(el => {
+        el.style.height = '';
+        el.classList.remove('size-wide');
+      });
+      try { localStorage.removeItem(WIDGET_SIZE_KEY); } catch (e) {}
+      if (cosmicResizeFn) setTimeout(cosmicResizeFn, 120);
+    }
+
+    // 드래그로 크기 조절 완료 시 자동 저장 + 3D 캔버스 자동 리사이즈
+    window.addEventListener('mouseup', () => { saveWidgetSizes(); });
+    if (typeof ResizeObserver !== 'undefined') {
+      setTimeout(() => {
+        const stage = document.getElementById('cosmos-stage');
+        if (stage) {
+          new ResizeObserver(() => { if (cosmicResizeFn) cosmicResizeFn(); }).observe(stage);
+        }
+        restoreWidgetSizes();
+      }, 300);
     }
 
     // renderDailySnapshotTable 호출 시 커맨드센터 미니 일별 장부, 스파크라인, Grok Equity/QuantStats 동시 동기화
