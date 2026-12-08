@@ -1628,7 +1628,18 @@ NEGATIVE_CATALYST_MAP = {
     "misconduct": "경영진 윤리 위반 및 부정행위 적발",
     "fraud": "회계 부정·사기 의혹 중대 악재",
     "sec charges": "미 증권거래위원회(SEC) 기소/제재",
-    "indicted": "사법 리스크 및 기소 악재"
+    "indicted": "사법 리스크 및 기소 악재",
+    "merger fails": "대형 합병(M&A) 무산 악재",
+    "merger collapse": "대형 합병(M&A) 결렬 충격",
+    "deal collapses": "인수·합병 딜 결렬 악재",
+    "calls off": "인수·합병/핵심 계약 전격 철회",
+    "called off": "인수·합병/핵심 계약 전격 무산",
+    "scraps": "핵심 합병·신사업 계획 백지화",
+    "abandons": "인수·합병/전략 사업 철회",
+    "terminated": "주요 계약·M&A 협상 종료",
+    "blocks merger": "규제 당국 합병 불허/차단",
+    "합병 무산": "대형 합병 무산 긴급 악재",
+    "결렬": "핵심 협상/M&A 결렬 악재"
 }
 
 def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
@@ -1677,7 +1688,12 @@ def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
     sentiment = "NEUTRAL"
     priced_in_risk = "HIGH" if pct_change >= 6.5 else ("MEDIUM" if pct_change >= 3.0 else "LOW")
 
-    severe_exec_crisis = any(k in hl_low for k in ["resign", "resigns", "resignation", "step down", "steps down", "ousted", "scandal", "affair", "misconduct", "fraud", "sec charges", "indicted"])
+    severe_exec_crisis = any(k in hl_low for k in [
+        "resign", "resigns", "resignation", "step down", "steps down", "ousted",
+        "scandal", "affair", "misconduct", "fraud", "sec charges", "indicted",
+        "merger fails", "merger collapse", "deal collapses", "calls off", "called off",
+        "blocks merger", "합병 무산"
+    ])
     if severe_exec_crisis:
         action = "SELL"
         confidence = 0.88
