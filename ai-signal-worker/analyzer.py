@@ -8,6 +8,7 @@ import re
 import difflib
 from datetime import datetime, timezone, timedelta
 import urllib.request
+from zoneinfo import ZoneInfo
 import urllib.parse
 from typing import List, Optional, Dict, Set
 from dotenv import load_dotenv
@@ -17,6 +18,8 @@ from confluent_kafka import Producer
 import yfinance as yf
 import pandas as pd
 import feedparser
+
+import trend_strategy
 
 try:
     import redis
@@ -42,10 +45,14 @@ def log_ts(msg: str):
 
 # 1. 환경변수 및 OpenAI 클라이언트 초기화
 load_dotenv()
+# OpenAI는 USE_OPENAI=true 를 명시했을 때만 사용한다. 키가 남아 있어도 기본은 호출 0회(비용 0원).
+USE_OPENAI = os.getenv("USE_OPENAI", "false").strip().lower() == "true"
+# 뉴스 기반 신규 매수는 수익이 검증되지 않아 기본 중단 (뉴스는 화면 표시와 중대 악재 매도에만 사용)
+NEWS_BUY_ENABLED = os.getenv("NEWS_BUY_ENABLED", "false").strip().lower() == "true"
 api_key = os.getenv("OPENAI_API_KEY")
-if not api_key:
-    log_ts("[경고] OPENAI_API_KEY가 .env 파일에 설정되지 않았습니다. 무중단 로컬 퀀트·뉴스 엔진으로 동작합니다.")
-client = OpenAI(api_key=api_key) if api_key else None
+client = OpenAI(api_key=api_key) if (USE_OPENAI and api_key) else None
+if client is None:
+    log_ts("[비용 0원 모드] OpenAI를 호출하지 않고 로컬 규칙으로만 분석합니다.")
 
 # OpenAI 크레딧 소진(429 insufficient_quota) 시 불필요한 API 재시도를 막고 로컬 퀀트 엔진으로 즉시 전환하는 서킷 브레이커
 OPENAI_QUOTA_COOLDOWN_UNTIL: float = 0.0
@@ -987,6 +994,7 @@ class StockSignal(BaseModel):
     quant_score: Optional[int] = Field(default=None)
     equity_tier: Optional[str] = Field(default="B-Tier", description="자기자본 및 잉여현금흐름 건전성 등급: S-Tier, A-Tier, B-Tier")
     roe: Optional[float] = Field(default=None, description="자기자본이익률 ROE (%)")
+    strategy: Optional[str] = Field(default=None, description="주문을 낸 전략 이름 (추세 전략은 TREND)")
 
 class MarketBriefingItem(BaseModel):
     time: str = Field(description="1시간 단위 시각 (예: 06:00, 05:00, 20:00 등)")
@@ -1642,6 +1650,12 @@ NEGATIVE_CATALYST_MAP = {
     "결렬": "핵심 협상/M&A 결렬 악재"
 }
 
+def keyword_in_headline(keyword: str, headline_lower: str) -> bool:
+    """단어 단위로 일치할 때만 True ('said' 안의 'ai', 'redesign' 안의 'resign' 오탐 방지)"""
+    if not keyword.isascii():
+        return keyword in headline_lower
+    return re.search(rf"\b{re.escape(keyword)}\b", headline_lower) is not None
+
 def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
     """OpenAI 호출 없이도 뉴스 키워드 + 8대 퀀트 지표를 결합하여 정밀한 한글 StockSignal 즉시 생성"""
     ticker = market_data['ticker']
@@ -1670,8 +1684,8 @@ def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
     headline = news_items[0]['title'] if news_items else f"{company_name} 실시간 퀀트 수급 점검"
     hl_low = headline.lower()
 
-    pos_reasons = [desc for kw, desc in POSITIVE_CATALYST_MAP.items() if kw in hl_low]
-    neg_reasons = [desc for kw, desc in NEGATIVE_CATALYST_MAP.items() if kw in hl_low]
+    pos_reasons = [desc for kw, desc in POSITIVE_CATALYST_MAP.items() if keyword_in_headline(kw, hl_low)]
+    neg_reasons = [desc for kw, desc in NEGATIVE_CATALYST_MAP.items() if keyword_in_headline(kw, hl_low)]
 
     news_score = 55
     if pos_reasons:
@@ -1688,7 +1702,7 @@ def evaluate_market_with_quant_fallback(market_data: dict) -> StockSignal:
     sentiment = "NEUTRAL"
     priced_in_risk = "HIGH" if pct_change >= 6.5 else ("MEDIUM" if pct_change >= 3.0 else "LOW")
 
-    severe_exec_crisis = any(k in hl_low for k in [
+    severe_exec_crisis = any(keyword_in_headline(k, hl_low) for k in [
         "resign", "resigns", "resignation", "step down", "steps down", "ousted",
         "scandal", "affair", "misconduct", "fraud", "sec charges", "indicted",
         "merger fails", "merger collapse", "deal collapses", "calls off", "called off",
@@ -2206,8 +2220,8 @@ def process_single_ticker(ticker: str, custom_news: Optional[List[dict]] = None)
     except Exception as le:
         log_ts(f"   ⚠️ [분석 로그 전송 실패]: {le}")
 
-    # 엄선된 BUY 또는 긴급 SELL 시그널만 트레이딩 엔진 주문 토픽으로 전송
-    if (signal.action == "BUY" and signal.confidence >= 0.78 and ((signal.news_impact_score or 0) >= 74 or (signal.quant_score or 0) >= 76)) or (signal.action == "SELL" and signal.confidence >= 0.75):
+    # 중대 악재 SELL(확신도 0.85 이상)만 주문으로 전송. 뉴스 BUY는 NEWS_BUY_ENABLED=true 일 때만 전송
+    if (NEWS_BUY_ENABLED and signal.action == "BUY" and signal.confidence >= 0.78 and ((signal.news_impact_score or 0) >= 74 or (signal.quant_score or 0) >= 76)) or (signal.action == "SELL" and signal.confidence >= 0.85):
         market_open, market_msg = is_us_market_open_or_premarket()
         if not market_open:
             record_weekend_intelligence(
@@ -2224,7 +2238,7 @@ def process_single_ticker(ticker: str, custom_news: Optional[List[dict]] = None)
             except Exception as ke:
                 log_ts(f"   ⚠️ [Kafka 전송 오류]: {ke}")
     else:
-        log_ts(f"   ⏸️ [관망 유지] 엄선 매수 조건 미달로 주문 미발행")
+        log_ts(f"   ⏸️ [관망 유지] 뉴스 신호는 참고용으로만 기록 (매수는 추세 전략이 담당)")
 
     return True
 
@@ -2262,6 +2276,89 @@ def scan_market_wide_news(batch_size: int = 20):
 
     if analyzed_count == 0:
         log_ts(f">> ✅ [비용 절감 캐시 히트] 해당 배치({len(target_batch)}개 종목)는 1차 기업 키워드 필터 및 Redis 유사도 캐시로 중복 호출을 100% 생략했습니다.")
+
+# 10-2. 추세 분산 전략 실행 (계산 규칙은 trend_strategy.py)
+NY_TZ = ZoneInfo("America/New_York")
+TREND_CHECK_INTERVAL_SEC = 600
+last_trend_check_ts = 0.0
+
+def fetch_engine_portfolio() -> Optional[dict]:
+    for base in (CORE_ENGINE_URL, "http://127.0.0.1:8080"):
+        try:
+            with urllib.request.urlopen(f"{base}/api/portfolio", timeout=5) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            continue
+    return None
+
+def publish_trend_signal(ticker: str, action: str, price: float, reason: str):
+    info = WATCHLIST_UNIVERSE.get(ticker, {})
+    signal = StockSignal(
+        ticker=ticker,
+        stock_name=info.get("name", ticker),
+        exchange=info.get("exchange", "NASD"),
+        action=action,
+        confidence=1.0,
+        order_price=round(price, 2),
+        stop_loss=round(price * (1.0 - trend_strategy.STOP_LOSS_RATIO), 2),
+        take_profit=0.0,
+        sentiment="POSITIVE" if action == "BUY" else "NEGATIVE",
+        reason=reason,
+        position_size_pct=100.0 / trend_strategy.MAX_POSITIONS if action == "BUY" else 0.0,
+        strategy=trend_strategy.STRATEGY_NAME,
+    )
+    producer.produce('stock-signals', key=ticker, value=signal.model_dump_json(), callback=delivery_report)
+
+def run_trend_strategy():
+    """정규장 중 10분마다 점검. 마감 일봉으로 판단하므로 하루 안에서는 같은 결론이 나와 중복 매매가 없다."""
+    global last_trend_check_ts
+    now_ny = datetime.now(NY_TZ)
+    minutes = now_ny.hour * 60 + now_ny.minute
+    if now_ny.weekday() >= 5 or not (9 * 60 + 35 <= minutes <= 15 * 60 + 55):
+        return
+    if time.time() - last_trend_check_ts < TREND_CHECK_INTERVAL_SEC:
+        return
+    last_trend_check_ts = time.time()
+
+    portfolio = fetch_engine_portfolio()
+    if portfolio is None:
+        log_ts("⚠️ [추세 전략] 엔진 포트폴리오 조회 실패 -> 이번 점검은 건너뜁니다.")
+        return
+    held = {p["ticker"]: p.get("strategy") or "" for p in portfolio.get("positions", [])}
+
+    tickers = sorted({t for t in WATCHLIST_UNIVERSE if trend_strategy.is_tradable(t)} | set(held))
+    data = yf.download(tickers, period="1y", interval="1d", auto_adjust=True, progress=False)
+    if data is None or data.empty:
+        log_ts("⚠️ [추세 전략] 일봉 수집 실패 -> 이번 점검은 건너뜁니다.")
+        return
+    closes = data["Close"]
+    today = now_ny.date()
+    is_today = pd.Index([d.date() == today for d in closes.index])
+    if not is_today.any():
+        return  # 휴장일
+    live = {t: float(v) for t, v in closes[is_today].iloc[-1].dropna().items()}
+    completed = closes[~is_today]
+    # 일부만 수집된 데이터로 순위를 매기면 엉뚱한 종목을 사게 되므로 80% 미만이면 중단
+    if len(live) < len(tickers) * 0.8:
+        log_ts(f"⚠️ [추세 전략] 시세가 {len(live)}/{len(tickers)}개만 수집됨 -> 이번 점검은 건너뜁니다.")
+        return
+
+    # 오늘(약 20시간 내) 매도한 종목은 다시 사지 않는다
+    cutoff = (get_now_kst() - timedelta(hours=20)).strftime("%Y-%m-%d %H:%M:%S")
+    sold = {t["ticker"] for t in portfolio.get("tradeLogs", [])
+            if t.get("action") == "SELL" and str(t.get("timestamp", "")) >= cutoff}
+
+    plan = trend_strategy.plan_orders(completed, live, held, float(portfolio["totalAssetUsd"]), sold)
+    for ticker in plan["sells"]:
+        publish_trend_signal(ticker, "SELL", live[ticker], "[추세 전략] 100일 이동평균선 아래로 마감하여 추세 종료 매도")
+    for buy in plan["buys"]:
+        publish_trend_signal(
+            buy["ticker"], "BUY", live[buy["ticker"]],
+            f"[추세 전략] 최근 3개월 수익률 {buy['momentum_pct']:+.1f}% 상위 종목, 50일선·150일선 상승 배열 확인",
+        )
+    producer.flush(timeout=5)
+    log_ts(f"📈 [추세 전략] 시장 {'양호' if plan['healthy'] else '약세(신규 매수 중단)'} | "
+           f"매도 {plan['sells'] or '없음'} | 매수 {[b['ticker'] for b in plan['buys']] or '없음'}")
 
 # 11. 테스트용 가상 시그널 발송
 def fire_sample_buy_signal(target_ticker: str = "NVDA"):
@@ -2353,13 +2450,17 @@ def main():
     log_ts(f" 유니버스: 미국 시총 Top {len(WATCHLIST_UNIVERSE)}개 종목 풀")
     log_ts(" 비용 절감 1단계: 기업명·티커 정확 매칭 1차 필터링 (단순 시황/가십 즉시 폐기)")
     log_ts(" 비용 절감 2단계: Redis 영구 캐싱 + 제목 유사도(Jaccard/Sequence) + 1시간 쿨타임 적용")
-    log_ts(" 무중단 보장: OpenAI 요금 소진 시에도 로컬 퀀트·뉴스·실적 엔진으로 실시간 100% 작동")
+    log_ts(" 매수·매도: 추세 분산 전략 (최대 8종목, 100일선 이탈 매도, -10% 손절)")
     log_ts("==================================================")
 
     get_market_regime(force_refresh=True)
     sync_real_earnings_from_yfinance(force=True)
 
     while True:
+        try:
+            run_trend_strategy()
+        except Exception as e:
+            log_ts(f"⚠️ [추세 전략 오류]: {e}")
         get_market_regime()
         sync_real_earnings_from_yfinance()
         if args.scan_all_universe:

@@ -113,7 +113,7 @@ public class KisOrderService {
             }
 
             // 최초 매수 시에도 애매한 호재는 거르고 확신도 >= 0.78 & (뉴스 >= 74 또는 퀀트 >= 76) 이상만 매수
-            boolean isStrongInitialBuy = (conf >= 0.78) && (newsScore >= 74 || quantScore >= 76);
+            boolean isStrongInitialBuy = signal.isTrend() || (conf >= 0.78) && (newsScore >= 74 || quantScore >= 76);
             if (!isStrongInitialBuy) {
                 log.info(">> 🛡️ [엄선 매수 필터 작동] {} 매수 보류 (확신도: {}, 뉴스: {}점, 퀀트: {}점 -> 확실한 A급 호재 기준 미달)",
                         ticker, String.format(Locale.US, "%.2f", conf), newsScore, quantScore);
@@ -248,7 +248,7 @@ public class KisOrderService {
 
         // 종목당 약 500만원(₩5,000,000, 약 $3,703.7) 목표 예산 설정
         double targetBudgetUsd = 5000000.0 / portfolioManager.getUsdKrwRate();
-        double budget = Math.max(equity * pct / 100.0, targetBudgetUsd);
+        double budget = signal.isTrend() ? equity * pct / 100.0 : Math.max(equity * pct / 100.0, targetBudgetUsd);
 
         // 종목당 최대 비중 초과 방지 (이미 보유 중이면 잔여 한도만)
         double existingValue = portfolioManager.getPositionValueUsd(ticker);

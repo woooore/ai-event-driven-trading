@@ -103,6 +103,18 @@ public class PositionMonitorScheduler {
                 pos.setHighestPrice(livePrice);
             }
 
+            // 추세 전략 종목: 매수가 대비 -10% 손절만 실시간 감시 (추세 종료 매도는 워커가 100일선 기준으로 발행)
+            if (pos.isTrend()) {
+                if (livePrice <= pos.getStopLossPrice()) {
+                    log.warn(">> ⚠️ [추세 전략 손절] {} 현재가 ${} <= 손절가 ${}", ticker,
+                            String.format(Locale.US, "%.2f", livePrice),
+                            String.format(Locale.US, "%.2f", pos.getStopLossPrice()));
+                    portfolioManager.sellPosition(ticker, livePrice,
+                            String.format(Locale.US, "추세 전략 손절 (수익률: %+.2f%%)", profitRate));
+                }
+                continue;
+            }
+
             // 0. [익절 상한선 해제 + 본절 보호 방패(Breakeven Shield)]
             // 계속 오르는 강세 주도주는 +3% 도달로 강제 매도하지 않고 추세를 끝까지 보유하되,
             // 수익률이 +4.5% 이상 도달하면 손절선을 매수가 +0.5%(본절+수수료 보호선)로 자동 상향하여 수익 종목의 손실 전환을 원천 차단!

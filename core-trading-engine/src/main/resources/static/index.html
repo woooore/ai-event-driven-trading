@@ -2974,7 +2974,7 @@
       <div class="term-hud-right">
         <span class="term-clock" id="term-kst-clock">KST --:--:--</span>
         <span class="badge" style="background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc; font-family: var(--font-mono); padding: 5px 9px;" title="현재 배포 버전 (날짜별 푸시 순번)">
-          <span>🏷️ v1208.3</span>
+          <span>🏷️ v1209.1</span>
         </span>
         <button class="btn-reset-portfolio" style="padding: 5px 9px; font-size: 11px;" onclick="resetPortfolioData()" title="포트폴리오 원금 ₩20,000,000으로 초기화">
           <span>🔄 초기화</span>
@@ -2986,7 +2986,7 @@
     <div class="live-feed-strip">
       <span class="live-feed-pill"><span class="pulse-dot" style="width: 6px; height: 6px;"></span> LIVE FEED</span>
       <div class="live-feed-text" id="live-feed-ticker-text">
-        MACRO REGIME SYNCING · BREAKEVEN SHIELD (+4.5% → +0.5%) · UNLIMITED UPSIDE · TRAILING (+8% / -5%) · HARD STOP (-6.5%) · 5-TEAM COMMITTEE ACTIVE
+        MACRO REGIME SYNCING · TREND x8 · 3개월 강세 상위 분산 · 100일선 이탈 매도 · 손절 -10% · API 비용 0원
       </div>
       <span style="color: #34d399; font-weight: 700; white-space: nowrap; font-size: 11px;">● 22:30~06:00 KST AUTO</span>
     </div>
@@ -3128,7 +3128,7 @@
           <div class="grok-stage-node" id="grok-stage-risk">
             <div class="grok-stage-icon" style="border-color: rgba(251,191,36,0.5); color: #fbbf24;">🛡️</div>
             <div class="grok-stage-name">5. 리스크방어 (RISK)</div>
-            <div class="grok-stage-sub" id="grok-cnt-risk">본절·트레일·손절</div>
+            <div class="grok-stage-sub" id="grok-cnt-risk">100일선·손절</div>
           </div>
           <div class="grok-stage-node" id="grok-stage-logger">
             <div class="grok-stage-icon" style="border-color: rgba(96,165,250,0.5); color: #60a5fa;">📝</div>
@@ -3253,8 +3253,8 @@
             </div>
             <div class="term-mini-box">
               <div class="term-mini-label">방어 룰 (RISK SHIELD)</div>
-              <div class="term-mini-val" style="font-size: 11.5px; color: #34d399;">본절 +4.5%→+0.5%</div>
-              <div style="font-size: 10.5px; color: #fca5a5; font-family: var(--font-mono);">손절 -6.5% · 상한없음</div>
+              <div class="term-mini-val" style="font-size: 11.5px; color: #34d399;">100일선 이탈 매도</div>
+              <div style="font-size: 10.5px; color: #fca5a5; font-family: var(--font-mono);">손절 -10% · 상한없음</div>
             </div>
           </div>
         </div>
@@ -3334,7 +3334,7 @@
                   <th>매수 평단가</th>
                   <th>실시간 현재가</th>
                   <th>수익률 (손익)</th>
-                  <th>트레일링 / 손절(-6.5%)</th>
+                  <th>트레일링 / 손절</th>
                   <th>액션</th>
                 </tr>
               </thead>
@@ -3481,8 +3481,8 @@
           </div>
           <div class="balance-kpi-value" id="bal-holding-count" style="color: var(--accent-cyan);">0개 종목</div>
           <div class="balance-kpi-sub">
-            <span>종목당 약 500만원 (25%) 배정</span>
-            <span style="color: var(--text-muted);">최대 4종목</span>
+            <span>종목당 약 250만원 (12.5%) 배정</span>
+            <span style="color: var(--text-muted);">최대 8종목</span>
           </div>
         </div>
       </div>
@@ -3491,8 +3491,8 @@
       <div class="balance-banner">
         <span style="font-size: 20px;">💡</span>
         <div>
-          <strong>종목당 500만원 엄선 집중 투자 포트폴리오:</strong>
-          S&P500 인덱스 펀드식 1~2주 분산 매수를 전면 배제하고, 차트상 <strong>며칠 연속 하락(눌림목/낙폭과대) + 적정/저PER + 펀더멘털 실적 양호 + 치명적 악재 부재</strong> 조건을 충족한 진짜 기회 종목에 각각 <strong>약 500만원 단위</strong>로 비중을 실어 투자합니다.
+          <strong>추세 분산 포트폴리오 (최대 8종목, 종목당 약 250만원):</strong>
+          50일선·150일선 상승 배열인 대형주 중 <strong>최근 3개월 수익률 상위</strong> 종목을 나눠 담고, <strong>100일선 아래로 마감하면 매도</strong>, 매수가 대비 <strong>-10%면 손절</strong>합니다. 시장이 약세면 새로 사지 않습니다.
         </div>
       </div>
 
@@ -3521,7 +3521,7 @@
                 <th>현재 평가액</th>
                 <th>평가 손익</th>
                 <th>수익률</th>
-                <th>트레일링 / 손절선(-6.5%)</th>
+                <th>트레일링 / 손절선</th>
                 <th>액션</th>
               </tr>
             </thead>
@@ -3534,7 +3534,7 @@
           <div class="empty-state-icon">💤</div>
           <p style="font-size: 15px; font-weight: 700; margin-bottom: 6px; color: #f3f4f6;">현재 보유 중인 종목이 없습니다.</p>
           <p style="font-size: 13px; color: var(--text-muted); max-width: 540px; margin: 0 auto; line-height: 1.5;">
-            AI 시그널 워커가 미국 시총 100위 우량주 중 <strong>'며칠 연속 하락(눌림목) + 합리적 PER + 실적 양호 + 악재 없음'</strong> 조건을 동시에 만족하는 기회 종목을 24시간 탐색하고 있습니다. 감지 시 종목당 약 500만원 단위로 매수됩니다.
+            미국 정규장이 열리면 최근 3개월 강세 상위 종목을 최대 8개까지 종목당 약 250만원씩 매수합니다. 시장이 약세면 매수를 쉬고 현금을 보유합니다.
           </p>
         </div>
       </div>
@@ -4489,7 +4489,7 @@
 
             <div class="balance-card-body">
               <div class="balance-row-item">
-                <span class="balance-row-label">투자 원금 (약 500만원 배정)</span>
+                <span class="balance-row-label">투자 원금 (약 250만원 배정)</span>
                 <span class="balance-row-val">${formatKrw(buyTotalKrw)} <span style="font-size: 11px; color: var(--text-muted); font-weight: 400;">(${formatUsd(buyTotalUsd)})</span></span>
               </div>
               <div class="balance-row-item">
@@ -4509,7 +4509,7 @@
                 <span class="balance-row-val" style="color: var(--accent-green); font-size: 13px;">추세 무제한 보유</span>
               </div>
               <div class="balance-row-item">
-                <span class="balance-row-label">🛡️ 안전 손절선 (-6.5%)</span>
+                <span class="balance-row-label">🛡️ 안전 손절선 (추세 -10%)</span>
                 <span class="balance-row-val" style="color: var(--accent-red); font-size: 13px;">${formatUsd(p.stopLossPrice)}</span>
               </div>
             </div>
@@ -4517,7 +4517,7 @@
             <div class="balance-progress-box">
               <div style="display: flex; justify-content: space-between; font-size: 11.5px;">
                 <span style="color: var(--text-muted);">총 포트폴리오 내 비중</span>
-                <span style="font-family: var(--font-mono); font-weight: 700; color: #67e8f9;">${weightPct}% (목표 25%)</span>
+                <span style="font-family: var(--font-mono); font-weight: 700; color: #67e8f9;">${weightPct}% (목표 12.5%)</span>
               </div>
               <div class="balance-progress-bar-bg">
                 <div class="balance-progress-fill" style="width: ${Math.min(100, weightPct * 3.5)}%;"></div>
@@ -4896,7 +4896,7 @@
         if (dayPnlUsd > 0.001) {
           noteText = `이날은 총 <strong>${tickers.length}개 종목</strong>(매수 ${buyCount}건, 매도 ${sellCount}건)을 트레이딩했습니다. 시장의 뉴스 모멘텀을 기민하게 포착하여 추세 수익 실현에 성공하며, 당일 총 실현 손익 <strong>+${formatUsd(dayPnlUsd)} (+${formatKrw(dayPnlUsd * rate)})</strong>의 우수한 플러스 수익으로 하루를 마감했습니다.`;
         } else if (dayPnlUsd < -0.001) {
-          noteText = `이날은 총 <strong>${tickers.length}개 종목</strong>(매수 ${buyCount}건, 매도 ${sellCount}건)을 트레이딩했습니다. 시장 변동성으로 인해 리스크 관리 안전 손절(-6.5%) 원칙이 가동되어 당일 실현 손익 <strong>${formatUsd(dayPnlUsd)} (${formatKrw(dayPnlUsd * rate)})</strong>을 기록했습니다. 본 손실 거래의 맥락은 RAG 실패 매매 일지에 즉시 기록되어 다음 매매 시 유사한 고점/선반영 뉴스를 AI가 스스로 차단하도록 학습되었습니다.`;
+          noteText = `이날은 총 <strong>${tickers.length}개 종목</strong>(매수 ${buyCount}건, 매도 ${sellCount}건)을 트레이딩했습니다. 시장 변동성으로 인해 리스크 관리 안전 손절 원칙이 가동되어 당일 실현 손익 <strong>${formatUsd(dayPnlUsd)} (${formatKrw(dayPnlUsd * rate)})</strong>을 기록했습니다. 본 손실 거래의 맥락은 RAG 실패 매매 일지에 즉시 기록되어 다음 매매 시 유사한 고점/선반영 뉴스를 AI가 스스로 차단하도록 학습되었습니다.`;
         } else if (sellCount > 0) {
           noteText = `이날은 총 <strong>${tickers.length}개 종목</strong>에 대해 매수 ${buyCount}건, 매도 ${sellCount}건을 체결하며 원금 보존 위주의 중립적인 손익(${formatUsd(dayPnlUsd)})으로 장을 마쳤습니다.`;
         } else {

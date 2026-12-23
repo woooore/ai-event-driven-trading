@@ -1,6 +1,7 @@
 package com.trading.engine.dto;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -124,6 +125,17 @@ public class StockSignalDto {
     @JsonProperty("position_size_pct")
     @JsonAlias({"positionSizePct"})
     private Double positionSizePct;
+
+    /**
+     * 주문을 낸 전략 이름 (추세 전략은 TREND, 뉴스 신호는 null)
+     */
+    @JsonProperty("strategy")
+    private String strategy;
+
+    @JsonIgnore
+    public boolean isTrend() {
+        return Position.TREND.equals(strategy);
+    }
 
     // 호환성을 위한 게터
     public String getStockCode() {
