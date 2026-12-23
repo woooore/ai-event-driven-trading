@@ -1,5 +1,6 @@
 package com.trading.engine.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +20,10 @@ import java.time.LocalDateTime;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Position {
 
+    public static final String TREND = "TREND";
+
+    private String strategy;            // 진입 전략 (TREND 또는 null=기존 뉴스 전략)
+    private double buyFeeUsd;           // 매수 시 낸 수수료 (USD)
     private String ticker;              // 종목 티커 (예: NVDA, AAPL)
     private String stockName;           // 종목명
     private String exchange;            // 거래소 (NASD, NYSE)
@@ -41,6 +46,11 @@ public class Position {
 
     @Builder.Default
     private double trailingStopPrice = 0.0;     // 고점 대비 -3.0% 트레일링 익절선 (USD)
+
+    @JsonIgnore
+    public boolean isTrend() {
+        return TREND.equals(strategy);
+    }
 
     /**
      * 현재 수익률 (%) 계산

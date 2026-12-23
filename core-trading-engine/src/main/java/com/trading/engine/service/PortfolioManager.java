@@ -37,6 +37,10 @@ public class PortfolioManager {
     @Value("${trading.usd-krw-rate:1350.0}")
     private double usdKrwRate;
 
+    // 매수·매도 각각에 붙는 증권사 수수료율 (가상 체결에도 반영해야 실제 손익과 맞는다)
+    @Value("${trading.fee-rate:0.0025}")
+    private double feeRate;
+
     @Getter
     private double initialCashUsd;
 
@@ -120,7 +124,7 @@ public class PortfolioManager {
             List<String> dustTickers = new ArrayList<>();
             for (Position p : positions.values()) {
                 double investedUsd = p.getBuyPrice() * p.getQuantity();
-                if (investedUsd < 1200.0) {
+                if (!p.isTrend() && investedUsd < 1200.0) {
                     dustTickers.add(p.getTicker());
                 }
             }
@@ -158,14 +162,16 @@ public class PortfolioManager {
     public synchronized boolean buyPosition(StockSignalDto signal, int quantity, double price) {
         String ticker = signal.getTicker().toUpperCase();
         double totalCost = price * quantity;
+        double buyFee = totalCost * feeRate;
 
-        if (currentCashUsd < totalCost) {
+        if (currentCashUsd < totalCost + buyFee) {
             log.warn(">> [잔고 부족] {} 매수 불가. 필요금액: ${}, 보유현금: ${}",
                     ticker, String.format(Locale.US, "%.2f", totalCost), String.format(Locale.US, "%.2f", currentCashUsd));
             return false;
         }
 
-        currentCashUsd -= totalCost;
+        currentCashUsd -= totalCost + buyFee;
+        cumulativeRealizedPnlUsd -= buyFee;
         String koreanName = resolveKoreanName(ticker, signal.getStockName());
 
         double targetTakeProfit = (signal.getTakeProfit() != null && signal.getTakeProfit() > price)
@@ -186,6 +192,7 @@ public class PortfolioManager {
             int newQty = existing.getQuantity() + quantity;
             double newAvgPrice = ((existing.getBuyPrice() * existing.getQuantity()) + totalCost) / newQty;
             existing.setQuantity(newQty);
+            existing.setBuyFeeUsd(existing.getBuyFeeUsd() + buyFee);
             existing.setBuyPrice(newAvgPrice);
             existing.setCurrentPrice(price);
             existing.setTakeProfitPrice(targetTakeProfit);
@@ -209,6 +216,8 @@ public class PortfolioManager {
                     .buyReason(signal.getReason())
                     .buyTime(nowKst)
                     .entryCompositeScore(compositeScore)
+                    .strategy(signal.getStrategy())
+                    .buyFeeUsd(buyFee)
                     .build();
             positions.put(ticker, newPos);
             log.info(">> [신규 포지션 진입] {} {}주 매수 체결 @ ${} (종합점수: {}점, 트레일링스탑 기준: +2.5%, 손절가: ${})",
@@ -270,6 +279,11 @@ public class PortfolioManager {
         double minProfitRate = 999.0;
 
         for (Position p : positions.values()) {
+            // 추세 전략 종목은 뉴스 교체 매매 대상에서 제외
+            if (p.isTrend()) {
+                continue;
+            }
+
             // 2. 최소 보유 기간 보호 (매수 후 최소 4시간 = 240분 미만 종목은 절대 교체 매도 금지!)
             long minutesHeld = (p.getBuyTime() != null)
                     ? Duration.between(p.getBuyTime(), nowKst).toMinutes()
@@ -312,11 +326,13 @@ public class PortfolioManager {
         }
 
         double totalRevenue = executionPrice * pos.getQuantity();
-        double profitUsd = (executionPrice - pos.getBuyPrice()) * pos.getQuantity();
-        double profitRate = ((executionPrice - pos.getBuyPrice()) / pos.getBuyPrice()) * 100.0;
+        double sellFee = totalRevenue * feeRate;
+        // 매수·매도 수수료를 모두 뺀 순손익
+        double profitUsd = (executionPrice - pos.getBuyPrice()) * pos.getQuantity() - pos.getBuyFeeUsd() - sellFee;
+        double profitRate = profitUsd / (pos.getBuyPrice() * pos.getQuantity()) * 100.0;
 
-        currentCashUsd += totalRevenue;
-        cumulativeRealizedPnlUsd += profitUsd;
+        currentCashUsd += totalRevenue - sellFee;
+        cumulativeRealizedPnlUsd += profitUsd + pos.getBuyFeeUsd(); // 매수 수수료는 매수 시점에 이미 차감됨
 
         String koreanName = resolveKoreanName(ticker, pos.getStockName());
         LocalDateTime nowKst = LocalDateTime.now(KST_ZONE);
@@ -612,6 +628,7 @@ public class PortfolioManager {
             posMap.put("ticker", p.getTicker());
             posMap.put("stockName", p.getStockName() != null ? p.getStockName() : p.getTicker());
             posMap.put("exchange", p.getExchange());
+            posMap.put("strategy", p.getStrategy());
             posMap.put("quantity", p.getQuantity());
             posMap.put("buyPrice", p.getBuyPrice());
             posMap.put("currentPrice", p.getCurrentPrice());
